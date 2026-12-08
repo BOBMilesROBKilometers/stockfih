@@ -5,3 +5,4 @@ data/
 *.pgn
 *.pgn.zst
 *.bin
+web/index.html

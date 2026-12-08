@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Stockfih</title>
+<meta name="claude:search" content="A chessboard where you play a full game against Stockfih, a classical alpha-beta chess engine running in your browser. Pick white, black or random, set how long the engine thinks per move, and see its search depth, evaluation and expected line as it plays. Wooden tournament board with a move list, undo, flip and PGN copy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet club room, focused, a little warm.
+   IDEA: a tournament table: wooden board, scoresheet beside it, the engine's thinking as the clock panel.
+   PICTURE: the board itself, large, top of page.
+   COLOUR and TYPE: walnut and maple squares on deep bottle green felt; brass accent. Fraunces titles, Inter text.
+   LAYOUT: board left, scoresheet right above 900px; stacked title, board, controls below. */
+:root{color-scheme:light dark;--bg:light-dark(#e9efe9,#0f1a15);--felt:light-dark(#1f4a3a,#13281f);--ink:light-dark(#18231e,#e6ece8);--mute:light-dark(#53625a,#9aaca2);--card:light-dark(#fbfcfa,#18241e);--line:light-dark(#d4ddd6,#2a3a32);--light:#ecd9b4;--dark:#a9744f;--brass:#d9a441;--hi:rgba(217,164,65,.55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--felt);color:#eef3ef;padding:18px max(4vw,16px) 16px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font:600 clamp(26px,4vw,38px)/1.05 Fraunces,Georgia,serif;margin:0}
+header p{margin:0;color:#b9cdc1;font-size:15px}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,12px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.table{background:var(--felt);border-radius:14px;padding:clamp(10px,2vw,22px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.bar-wrap{display:flex;gap:10px;align-items:stretch}
+.evalbar{width:14px;border-radius:7px;background:#222;position:relative;overflow:hidden;flex:none}
+.evalbar i{position:absolute;left:0;right:0;bottom:0;background:#f4efe4;transition:height .4s}
+.frame{flex:1;padding:clamp(6px,1.2vw,12px);background:linear-gradient(145deg,#5a3520,#3b2213);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 4px 10px rgba(0,0,0,.35)}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));container-type:inline-size;aspect-ratio:1;width:100%;max-width:min(78vh,720px);margin:0 auto;user-select:none;touch-action:none;border-radius:3px;overflow:hidden}
+.sq{position:relative;aspect-ratio:1;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:var(--hi)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(80,160,110,.55)}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(230,40,30,.9),rgba(230,40,30,0) 70%)}
+.sq.dot::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,40,30,.35)}
+.sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(20,40,30,.35)}
+.coord{position:absolute;font-size:clamp(9px,1.8cqw,13px);font-weight:600;pointer-events:none;opacity:.75}
+.coord.f{right:4%;bottom:2%}.coord.r{left:4%;top:2%}
+.sq.l .coord{color:var(--dark)}.sq.d .coord{color:var(--light)}
+.pc{position:relative;z-index:1;font-family:"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-size:10cqw;line-height:1;pointer-events:none}
+.pc.w{color:#fbf7ee;-webkit-text-stroke:1.2px #2b1d12;text-shadow:0 2px 2px rgba(0,0,0,.35)}
+.pc.b{color:#1c1410;-webkit-text-stroke:.6px #000;text-shadow:0 2px 2px rgba(0,0,0,.3)}
+.pc.drag{position:fixed;z-index:50;transform:translate(-50%,-55%);pointer-events:none}
+.status{color:#eef3ef;margin:12px 4px 0;font-size:15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status b{color:var(--brass);font-weight:600}
+aside{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font:600 19px/1.2 Fraunces,Georgia,serif;margin:0 0 10px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 6px;font-weight:500}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button[aria-pressed=true]{background:var(--felt);border-color:var(--felt);color:#fff}
+button.go{background:var(--brass);border-color:var(--brass);color:#1d140a;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.think dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}
+.think dt{color:var(--mute)}.think dd{margin:0;font-variant-numeric:tabular-nums}
+.pv{font-size:14px;color:var(--mute);margin-top:8px;overflow-wrap:anywhere}
+#moves{display:grid;grid-template-columns:2.4em 1fr 1fr;gap:2px 8px;font-size:15px;max-height:260px;overflow-y:auto;font-variant-numeric:tabular-nums}
+#moves span.n{color:var(--mute)}
+#moves span.cur{background:var(--hi);border-radius:4px;padding:0 4px;margin:0 -4px}
+.empty{color:var(--mute);font-size:14px;grid-column:1/-1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60}
+.modal.on{display:flex}
+.modal .box{background:var(--card);color:var(--ink);border-radius:12px;padding:18px;text-align:center;max-width:340px;width:90%}
+.promo{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.promo button{width:64px;height:64px;padding:0;background:var(--light)}
+.promo .pc{font-size:46px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.evalbar i{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Play Stockfih</h1><p>Your engine, running right here in the page. No install needed.</p></header>
+<main>
+  <section class="table">
+    <div class="bar-wrap">
+      <div class="evalbar" title="Engine evaluation (white at bottom)"><i id="evalfill" style="height:50%"></i></div>
+      <div class="frame"><div id="board" role="grid" aria-label="Chessboard"></div></div>
+    </div>
+    <div class="status"><span id="status">Loading engine…</span><span id="side"></span></div>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>New game</h2>
+      <p class="lbl">You play</p>
+      <div class="row" id="colorBtns">
+        <button data-c="w" aria-pressed="true">White</button><button data-c="b" aria-pressed="false">Black</button><button data-c="r" aria-pressed="false">Random</button>
+      </div>
+      <p class="lbl">Stockfih thinks per move</p>
+      <div class="row" id="timeBtns">
+        <button data-t="500" aria-pressed="false">0.5s</button><button data-t="1000" aria-pressed="false">1s</button><button data-t="3000" aria-pressed="true">3s</button><button data-t="5000" aria-pressed="false">5s</button><button data-t="10000" aria-pressed="false">10s</button>
+      </div>
+      <div class="row" style="margin:0">
+        <button class="go" id="newBtn">Start game</button><button id="undoBtn">Take back</button><button id="flipBtn">Flip</button><button id="hintBtn">Hint</button>
+      </div>
+    </div>
+    <div class="card think">
+      <h2>What Stockfih is thinking</h2>
+      <dl><dt>Evaluation</dt><dd id="iEval">–</dd><dt>Depth</dt><dd id="iDepth">–</dd><dt>Positions</dt><dd id="iNodes">–</dd><dt>Speed</dt><dd id="iNps">–</dd></dl>
+      <div class="pv" id="iPv"></div>
+    </div>
+    <div class="card">
+      <h2>Scoresheet</h2>
+      <div id="moves"><span class="empty">No moves yet. Make the first move, or pick Black and Stockfih opens.</span></div>
+      <div class="row" style="margin:12px 0 0"><button id="pgnBtn">Copy PGN</button></div>
+      <p class="note">Same search and evaluation as the Python engine (PeSTO tables, PVS, null move, LMR), ported to JavaScript so it runs fast in the browser.</p>
+    </div>
+  </aside>
+</main>
+<div class="modal" id="promoModal"><div class="box"><b>Promote to</b><div class="promo" id="promoBtns"></div></div></div>
+<div class="modal" id="overModal"><div class="box"><h2 id="overTitle" style="font:600 22px Fraunces,serif;margin:0 0 6px"></h2><p id="overText" style="margin:0 0 14px"></p><button class="go" id="overNew">New game</button> <button id="overClose">Look at board</button></div></div>
+
+<script>/*ENGINE*/</script>
+<script id="engsrc" type="text/plain">/*ENGINE_TEXT*/</script>
+<script>
+{
+const S = Stockfih;
+const GLYPH = {1:'♟︎',2:'♞︎',3:'♝︎',4:'♜︎',5:'♛︎',6:'♚︎'};
+const $ = id => document.getElementById(id);
+const boardEl = $('board');
+let game = new S.Board(), human = 0, flipped = false, thinkMs = 3000, prefColor = 'w';
+let selected = -1, thinking = false, over = false, hintMove = 0, lastEval = null, searchId = 0;
+
+// ---- worker
+const workerSrc = $('engsrc').textContent + `
+const searcher = new Stockfih.Searcher(20);
+onmessage = e => {
+  const d = e.data;
+  if (d.type === 'new') { searcher.newGame(); return; }
+  const b = new Stockfih.Board(d.startFen);
+  for (const u of d.moves) { const m = b.legal().find(x => Stockfih.uci(x) === u); b.play(m); }
+  searcher.onInfo = info => postMessage({ type: 'info', id: d.id, info, side: b.side });
+  const r = searcher.search(b, { movetime: d.movetime });
+  postMessage({ type: 'done', id: d.id, move: Stockfih.uci(r.move), info: r.info, side: b.side, hint: d.hint });
+};`;
+let worker;
+try { worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }))); }
+catch (e) { worker = null; }
+const ucis = () => game.moves.map(S.uci);
+// Fallback when workers are blocked: search on the main thread.
+const localSearcher = worker ? null : new S.Searcher(20);
+function ask(hint) {
+  const id = ++searchId, msg = { id, startFen: START, moves: replayUcis(), movetime: hint ? Math.min(thinkMs, 2000) : thinkMs, hint };
+  if (worker) worker.postMessage(msg);
+  else setTimeout(() => { const b = new S.Board(START); for (const m of game.moves) b.play(m); localSearcher.onInfo = info => onMsg({ type: 'info', id, info, side: b.side }); const r = localSearcher.search(b, { movetime: msg.movetime }); onMsg({ type: 'done', id, move: S.uci(r.move), info: r.info, side: b.side, hint }); }, 30);
+}
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const replayUcis = () => ucis();
+if (worker) worker.onmessage = e => onMsg(e.data);
+function onMsg(d) {
+  if (d.id !== searchId) return;
+  if (d.type === 'info' || d.info) showInfo(d.info, d.side);
+  if (d.type !== 'done') return;
+  if (d.hint) { hintMove = game.legal().find(m => S.uci(m) === d.move) || 0; thinking = false; render(); setStatus(); return; }
+  thinking = false;
+  const m = game.legal().find(x => S.uci(x) === d.move);
+  if (m) doMove(m);
+}
+function fmtScore(s, side) {
+  const w = side === 0 ? s : -s; // white's view
+  if (Math.abs(s) >= S.MATE_BOUND) { const n = Math.ceil((S.MATE - Math.abs(s)) / 2); return (w > 0 ? '+' : '−') + 'M' + n; }
+  return (w >= 0 ? '+' : '−') + (Math.abs(w) / 100).toFixed(2);
+}
+function showInfo(info, side) {
+  if (!info) return;
+  const w = side === 0 ? info.score : -info.score;
+  lastEval = w;
+  $('iEval').textContent = fmtScore(info.score, side) + (w > 30 ? ' (White better)' : w < -30 ? ' (Black better)' : ' (about equal)');
+  $('iDepth').textContent = info.depth + ' plies (selective ' + info.seldepth + ')';
+  $('iNodes').textContent = info.nodes.toLocaleString();
+  $('iNps').textContent = info.nps.toLocaleString() + ' per second';
+  // PV in SAN
+  const b = new S.Board(game.fen()); const san = [];
+  for (const u of info.pv.slice(0, 10)) { const m = b.legal().find(x => S.uci(x) === u); if (!m) break; san.push(b.san(m)); b.make(m); }
+  $('iPv').textContent = san.length ? 'Expects: ' + san.join(' ') : '';
+  const pct = Math.abs(info.score) >= S.MATE_BOUND ? (w > 0 ? 100 : 0) : 50 + 50 * (2 / (1 + Math.exp(-w / 300)) - 1);
+  $('evalfill').style.height = (flipped ? 100 - pct : pct) + '%';
+}
+
+// ---- board rendering
+function render() {
+  const last = game.moves.length ? game.moves[game.moves.length - 1] : 0;
+  const chk = game.inCheck() ? game.king[game.side] : -1;
+  const targets = selected >= 0 ? game.legal().filter(m => S.mFrom(m) === selected) : [];
+  let h = '';
+  for (let i = 0; i < 64; i++) {
+    const r = flipped ? Math.floor(i / 8) : 7 - Math.floor(i / 8), f = flipped ? 7 - (i % 8) : i % 8, s = r * 8 + f;
+    const p = game.sq[s];
+    let cls = 'sq ' + ((r + f) % 2 ? 'l' : 'd');
+    if (last && (S.mFrom(last) === s || S.mTo(last) === s)) cls += ' last';
+    if (hintMove && (S.mFrom(hintMove) === s || S.mTo(hintMove) === s)) cls += ' sel';
+    if (s === selected) cls += ' sel';
+    if (s === chk) cls += ' chk';
+    if (targets.some(m => S.mTo(m) === s)) cls += p || (S.mFlag(targets.find(m => S.mTo(m) === s)) & 1) ? ' cap' : ' dot';
+    h += `<div class="${cls}" data-s="${s}" role="gridcell" aria-label="${S.sqName(s)}">`;
+    if (i % 8 === 0) h += `<span class="coord r">${r + 1}</span>`;
+    if (i >= 56) h += `<span class="coord f">${'abcdefgh'[f]}</span>`;
+    if (p) h += `<span class="pc ${p > 0 ? 'w' : 'b'}">${GLYPH[Math.abs(p)]}</span>`;
+    h += '</div>';
+  }
+  boardEl.innerHTML = h;
+  renderMoves();
+  $('undoBtn').disabled = thinking || game.moves.length === 0;
+  $('hintBtn').disabled = thinking || over || game.side !== human;
+}
+function renderMoves() {
+  const el = $('moves');
+  if (!game.moves.length) { el.innerHTML = '<span class="empty">No moves yet. Make the first move, or pick Black and Stockfih opens.</span>'; return; }
+  const b = new S.Board(START), sans = [];
+  for (const m of game.moves) { sans.push(b.san(m)); b.play(m); }
+  let h = '';
+  for (let i = 0; i < sans.length; i += 2) {
+    h += `<span class="n">${i / 2 + 1}.</span><span${i === sans.length - 1 ? ' class="cur"' : ''}>${sans[i]}</span><span${i + 1 === sans.length - 1 ? ' class="cur"' : ''}>${sans[i + 1] || ''}</span>`;
+  }
+  el.innerHTML = h; el.scrollTop = el.scrollHeight;
+  gameSans = sans;
+}
+let gameSans = [];
+function setStatus(text) {
+  if (text) { $('status').textContent = text; return; }
+  if (over) return;
+  $('status').innerHTML = thinking ? '<b>Stockfih is thinking…</b>' : game.side === human ? 'Your move' + (game.inCheck() ? ', you are in check' : '') : '';
+  $('side').textContent = 'You are ' + (human ? 'Black' : 'White') + ' · ' + thinkMs / 1000 + 's per move';
+}
+
+// ---- moves
+function doMove(m) {
+  game.play(m); selected = -1; hintMove = 0; save();
+  const res = game.result();
+  render();
+  if (res) return finish(res);
+  if (game.side !== human) { thinking = true; ask(false); render(); }
+  setStatus();
+}
+function finish(res) {
+  over = true; thinking = false;
+  const loser = game.side; // side to move is mated
+  const titles = { checkmate: loser === human ? 'Stockfih wins' : 'You win!', stalemate: 'Draw by stalemate', repetition: 'Draw by repetition', fifty: 'Draw by fifty-move rule', material: 'Draw, not enough material' };
+  const text = res === 'checkmate' ? (loser === human ? 'Checkmate. Take back a few moves and try another line?' : 'Checkmate! You beat your own engine.') : 'The game is drawn.';
+  $('overTitle').textContent = titles[res]; $('overText').textContent = text;
+  $('overModal').classList.add('on');
+  setStatus(titles[res]); render();
+}
+function tryMove(from, to) {
+  const cands = game.legal().filter(m => S.mFrom(m) === from && S.mTo(m) === to);
+  if (!cands.length) return false;
+  if (cands.length > 1) { askPromo(cands); return true; }
+  doMove(cands[0]); return true;
+}
+function askPromo(cands) {
+  const box = $('promoBtns'), white = game.side === 0;
+  box.innerHTML = [5, 4, 3, 2].map(p => `<button data-p="${p}" aria-label="${['', '', 'Knight', 'Bishop', 'Rook', 'Queen'][p]}"><span class="pc ${white ? 'w' : 'b'}">${GLYPH[p]}</span></button>`).join('');
+  $('promoModal').classList.add('on');
+  box.onclick = e => { const bt = e.target.closest('button'); if (!bt) return; $('promoModal').classList.remove('on'); doMove(cands.find(m => S.mPromo(m) === +bt.dataset.p)); };
+}
+const canMoveFrom = s => !thinking && !over && game.side === human && game.sq[s] && (game.sq[s] > 0) === (human === 0);
+
+// click + drag
+let drag = null;
+boardEl.addEventListener('pointerdown', e => {
+  const cell = e.target.closest('.sq'); if (!cell) return;
+  const s = +cell.dataset.s;
+  if (selected >= 0 && s !== selected && tryMove(selected, s)) return;
+  if (canMoveFrom(s)) {
+    selected = s; render();
+    const pc = boardEl.querySelector(`[data-s="${s}"] .pc`);
+    if (pc) { const ghost = pc.cloneNode(true); ghost.classList.add('drag'); ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; ghost.style.fontSize = getComputedStyle(pc).fontSize; document.body.appendChild(ghost); pc.style.opacity = .3; drag = { s, ghost, moved: false }; }
+  } else { selected = -1; render(); }
+});
+window.addEventListener('pointermove', e => { if (!drag) return; drag.moved = true; drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; });
+window.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = drag; drag = null; d.ghost.remove();
+  const el = document.elementFromPoint(e.clientX, e.clientY), cell = el && el.closest('.sq');
+  if (d.moved && cell && +cell.dataset.s !== d.s && tryMove(d.s, +cell.dataset.s)) return;
+  render();
+});
+
+// ---- controls
+function pick(groupId, attr, val) { for (const b of $(groupId).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset[attr] === val); }
+$('colorBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; prefColor = b.dataset.c; pick('colorBtns', 'c', prefColor); savePrefs(); };
+$('timeBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; thinkMs = +b.dataset.t; pick('timeBtns', 't', b.dataset.t); savePrefs(); setStatus(); };
+function newGame() {
+  searchId++; game = new S.Board(START); over = false; thinking = false; selected = -1; hintMove = 0;
+  human = prefColor === 'r' ? (Math.random() < .5 ? 0 : 1) : prefColor === 'b' ? 1 : 0;
+  flipped = human === 1;
+  if (worker) worker.postMessage({ type: 'new' }); else localSearcher.newGame();
+  ['iEval', 'iDepth', 'iNodes', 'iNps'].forEach(id => $(id).textContent = '–'); $('iPv').textContent = ''; $('evalfill').style.height = '50%';
+  $('overModal').classList.remove('on');
+  save(); render();
+  if (game.side !== human) { thinking = true; ask(false); render(); }
+  setStatus();
+}
+$('newBtn').onclick = newGame; $('overNew').onclick = newGame;
+$('overClose').onclick = () => $('overModal').classList.remove('on');
+$('flipBtn').onclick = () => { flipped = !flipped; render(); if (lastEval !== null) $('evalfill').style.height = (flipped ? 100 - parseFloat($('evalfill').style.height) : parseFloat($('evalfill').style.height)) + '%'; };
+$('undoBtn').onclick = () => {
+  if (thinking) return;
+  over = false; $('overModal').classList.remove('on');
+  game.undo(); if (game.side !== human && game.moves.length) game.undo();
+  if (game.side !== human) { thinking = true; ask(false); }
+  selected = -1; hintMove = 0; save(); render(); setStatus();
+};
+$('hintBtn').onclick = () => { if (thinking || over || game.side !== human) return; thinking = true; setStatus('Looking for a good move for you…'); render(); ask(true); };
+$('pgnBtn').onclick = async () => {
+  let pgn = `[Event "Casual game"]\n[White "${human ? 'Stockfih' : 'Me'}"]\n[Black "${human ? 'Me' : 'Stockfih'}"]\n\n`;
+  gameSans.forEach((s, i) => { if (i % 2 === 0) pgn += (i / 2 + 1) + '. '; pgn += s + ' '; });
+  try { await navigator.clipboard.writeText(pgn.trim()); $('pgnBtn').textContent = 'Copied'; } catch (e) { $('pgnBtn').textContent = 'Copy blocked'; }
+  setTimeout(() => $('pgnBtn').textContent = 'Copy PGN', 1500);
+};
+
+// ---- persistence (this browser only)
+function save() { try { localStorage.setItem('stockfih-game', JSON.stringify({ moves: ucis(), human })); } catch (e) {} }
+function savePrefs() { try { localStorage.setItem('stockfih-prefs', JSON.stringify({ prefColor, thinkMs })); } catch (e) {} }
+try {
+  const p = JSON.parse(localStorage.getItem('stockfih-prefs') || 'null');
+  if (p) { prefColor = p.prefColor || 'w'; thinkMs = p.thinkMs || 3000; pick('colorBtns', 'c', prefColor); pick('timeBtns', 't', String(thinkMs)); }
+  const g = JSON.parse(localStorage.getItem('stockfih-game') || 'null');
+  if (g && g.moves) { human = g.human || 0; flipped = human === 1; for (const u of g.moves) { const m = game.legal().find(x => S.uci(x) === u); if (!m) break; game.play(m); } }
+} catch (e) {}
+render();
+const r0 = game.result();
+if (r0) finish(r0);
+else if (game.side !== human) { thinking = true; ask(false); render(); }
+setStatus();
+}
+</script>
+</body>
+</html>
