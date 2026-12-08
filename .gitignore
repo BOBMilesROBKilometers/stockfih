@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# Large game collections and opening books stay out of git
+data/
+*.pgn
+*.pgn.zst
+*.bin
