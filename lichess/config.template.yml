@@ -38,8 +38,8 @@ engine:
     lichess_opening_explorer:
       enabled: false
     online_egtb:
-      enabled: false               # set true later to let Lichess tablebases play endgames (7 pieces or fewer)
-      min_time: 20
+      enabled: true                # Lichess tablebases play perfectly with 7 pieces or fewer (Stockfih's own tables cover 4)
+      min_time: 5                  # seconds left on our clock needed to ask Lichess; below that the engine plays
       max_time: 10800
       max_pieces: 7
       source: "lichess"

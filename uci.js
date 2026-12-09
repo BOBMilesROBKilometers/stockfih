@@ -2,6 +2,8 @@
 // UCI front end for the JavaScript engine (web/engine.js), so it can play in any UCI GUI or on Lichess.
 //   node uci.js                      uses web/engine.js next to this file
 //   STOCKFIH_ENGINE=path/to/engine.js node uci.js   uses another build of the engine
+// Endgame tables: if web/tb/<ending>.bin.gz exist (node web/build_tables.js), positions with 4 or fewer
+// pieces are played perfectly. STOCKFIH_TB=folder points elsewhere; STOCKFIH_TB=off turns them off.
 // The search is synchronous, so "stop" during a search is not seen; time limits end the search instead.
 'use strict';
 const fs = require('fs');
@@ -11,6 +13,32 @@ const readline = require('readline');
 const enginePath = path.resolve(process.env.STOCKFIH_ENGINE || path.join(__dirname, 'web', 'engine.js'));
 const src = fs.readFileSync(enginePath, 'utf8');
 const S = new Function('module', src + '\nreturn Stockfih;')({});
+
+// ---- endgame tables (loaded lazily, once the game is down to 5 pieces)
+const zlib = require('zlib');
+const tbDir = process.env.STOCKFIH_TB === 'off' ? null : path.resolve(process.env.STOCKFIH_TB || path.join(__dirname, 'web', 'tb'));
+let TB = null;
+const tbTried = new Set();
+if (tbDir && fs.existsSync(tbDir)) {
+  const tbSrc = fs.readFileSync(path.join(__dirname, 'web', 'tablebase.js'), 'utf8');
+  TB = new Function('module', tbSrc + '\nreturn StockfihTB;')({});
+}
+function tbLoadFor(b) {
+  if (!TB) return;
+  let n = 0;
+  for (let s = 0; s < 64; s++) if (b.sq[s]) n++;
+  if (n > 5) return;
+  for (const sig of TB.reachable(b.sq)) {
+    if (tbTried.has(sig)) continue;
+    tbTried.add(sig);
+    const f = path.join(tbDir, sig + '.bin.gz');
+    if (!fs.existsSync(f)) continue;
+    try {
+      const buf = zlib.gunzipSync(fs.readFileSync(f));
+      TB.load(sig, new Int8Array(buf.buffer, buf.byteOffset, buf.length));
+    } catch (e) { send('info string tablebase ' + sig + ' failed: ' + e.message); }
+  }
+}
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const opts = { hash: 64, overhead: 50 };
@@ -23,6 +51,7 @@ function newSearcher() {
   // Hash in MB -> table size. Each entry is about 18 bytes over six typed arrays.
   const entries = Math.max(1 << 16, Math.floor(opts.hash * 1024 * 1024 / 18));
   searcher = new S.Searcher(Math.min(26, Math.floor(Math.log2(entries))));
+  if (TB && 'tb' in searcher) searcher.tb = TB;
   searcher.onInfo = info => {
     const sc = info.score;
     let score;
@@ -73,6 +102,7 @@ function go(tokens) {
     if (['wtime', 'btime', 'winc', 'binc', 'movestogo', 'movetime', 'depth', 'nodes'].includes(k)) g[k] = +tokens[++i];
   }
   if (!searcher) newSearcher();
+  tbLoadFor(board);
   const limits = {};
   const t = allot(g);
   if (t) limits.movetime = t;
