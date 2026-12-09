@@ -2,7 +2,7 @@
 """Label positions with Stockfish's static evaluation (its own NNUE, via the 'eval' command): about
 3000 positions/s per process, so millions of positions are cheap. Best on quiet positions.
   python label_static.py --in fens.txt --out labeled.txt --workers 4
-Input lines: FEN[|anything]. Output lines: FEN|score(cp, White's view)|0.5|-"""
+Input lines: FEN[|result]. Output lines: FEN|score(cp, White's view)|result (0.5 if none)|-"""
 import argparse, subprocess
 from multiprocessing import Process
 
@@ -12,13 +12,13 @@ def worker(lines, out_path, sf):
     while p.stdout.readline().strip() != 'readyok': pass
     with open(out_path, 'w') as out:
         for line in lines:
-            fen = line.split('|')[0].strip()
+            parts = line.strip().split('|'); fen = parts[0].strip(); res = parts[1] if len(parts) > 1 else '0.5'
             p.stdin.write(f'position fen {fen}\neval\n'); p.stdin.flush()
             while True:
                 l = p.stdout.readline()
                 if l.startswith('Final evaluation'):
                     t = l.split()
-                    if t[2] != 'none': out.write(f'{fen}|{round(float(t[2]) * 100)}|0.5|-\n')
+                    if t[2] != 'none': out.write(f'{fen}|{round(float(t[2]) * 100)}|{res}|-\n')
                     break
     p.stdin.write('quit\n'); p.stdin.flush()
 

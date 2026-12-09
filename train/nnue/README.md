@@ -23,3 +23,7 @@ the classical static eval equals the quiescence score). Nets trained on Stockfis
 
 Results (Dec 2026, 2.3M positions): 128-wide net +180 ± 40 Elo vs the classical JS engine and +131 ± 43 in the
 WASM core at 100 ms/move. A 256-wide net on the same data was 91 Elo worse than the 128-wide one.
+
+Self-play round 1 (Dec 2026): the shipped net played 24k fast games against itself (`gen_positions.js --net`),
+1.38M new quiet positions were labelled the same way, and a new net was trained on all 3.7M positions.
+It beat the previous net by +50 ± 33 Elo (260 games, WASM core, 100 ms/move) and replaced it.
