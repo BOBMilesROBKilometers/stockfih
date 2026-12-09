@@ -1,0 +1,638 @@
+found  Rxf3 Rxf3 Anderssen: Von Heydebrand und der L, Tassilo - Anderssen, Adolf, 1846.??.??
+found  Qxc6 Qxc6 Anderssen: Anderssen, Adolf - Dufresne, Jean, 1851.??.??
+missed Nxd4 Nxc3 Anderssen: Anderssen, Adolf - Mayet, Carl, 1851.??.??
+found  Nf6 Nf6 Anderssen: Anderssen, Adolf - Mayet, Carl, 1851.??.??
+found  Nh3 Nh3 Anderssen: Dufresne, Jean - Anderssen, Adolf, 1851.??.??
+found  Kd8 Kd8 Anderssen: Dufresne, Jean - Anderssen, Adolf, 1851.??.??
+found  Ke2 Ke2 Anderssen: Anderssen, Adolf - Pitschel, Claus, 1851.??.??
+missed Bxd4 d6 Anderssen: Pitschel, Claus - Anderssen, Adolf, 1851.??.??
+missed Rxf4 Nxd4 Anderssen: Pitschel, Claus - Anderssen, Adolf, 1851.??.??
+missed Nxd6 Qb3 Anderssen: Anderssen, Adolf - Slous, FL., 1851.??.??
+missed Nxg5 Bg3 Anderssen: Anderssen, Adolf - Loewenthal, Johann Jacob, 1851.??.??
+found  N3xd4 N3xd4 Anderssen: Anderssen, Adolf - Kieseritzky, Lionel, 1851.??.??
+missed Kh8 d5 Anderssen: Szabo, Gergely - Anderssen, Adolf, 1851.??.??
+missed Rf3 O-O-O Anderssen: Loewenthal, Johann Jacob - Anderssen, Adolf, 1851.??.??
+missed Kf7 Kh7 Anderssen: Bird, Henry Edward - Anderssen, Adolf, 1851.??.??
+found  Qb3 Qb3 Anderssen: Anderssen, Adolf - Horwitz, Bernhard, 1851.??.??
+found  Qxg2 Qxg2 Anderssen: Szen, Jozsef - Anderssen, Adolf, 1851.??.??
+found  Rxf5 Rxf5 Anderssen: Anderssen, Adolf - Wyvill, Marmaduke, 1851.??.??
+found  Qxd7 Qxd7 Anderssen: Anderssen, Adolf - Dufresne, Jean, 1852.??.??
+found  hxg6 hxg6 Anderssen: Eichborn, Louis - Anderssen, Adolf, 1852.??.??
+found  O-O-O O-O-O Anderssen: Anderssen, Adolf - Eichborn, Louis, 1853.??.??
+found  Kf8 Kf8 Anderssen: Eichborn, Louis - Anderssen, Adolf, 1853.??.??
+found  Rf8 Rf8 Anderssen: Anderssen, Adolf - Mayet, Carl, 1855.??.??
+found  Bc8 Bc8 Anderssen: Mayet, Carl - Anderssen, Adolf, 1855.??.??
+found  Ke7 Ke7 Anderssen: Dufresne, Jean - Anderssen, Adolf, 1855.??.??
+missed Bf6 Nf6 Anderssen: Dufresne, Jean - Anderssen, Adolf, 1855.??.??
+found  Nxf7 Nxf7 Anderssen: Pollmacher, Hermann - Anderssen, Adolf, 1855.??.??
+missed Rb1 Rd3 Anderssen: Pollmacher, Hermann - Anderssen, Adolf, 1855.??.??
+found  Rxd4 Rxd4 Anderssen: Hillel, D. - Anderssen, Adolf, 1856.??.??
+missed Nf6 Qc1 Anderssen: Anderssen, Adolf - Hillel, D., 1856.??.??
+found  Rxg5 Rxg5 Anderssen: Eichborn, Louis - Anderssen, Adolf, 1857.??.??
+missed Kd1 Ke2 Anderssen: Anderssen, Adolf - Kipping, James Stanley, 1857.??.??
+found  Qxh4 Qxh4 Anderssen: Kipping, James Stanley - Anderssen, Adolf, 1857.??.??
+found  Qe4 Qe4 Anderssen: Anderssen, Adolf - Morphy, Paul, 1858.??.??
+found  Rh1 Rh1 Anderssen: Anderssen, Adolf - De Riviere, Jules Arnous, 1858.??.??
+found  Ng5 Ng5 Anderssen: Morphy, Paul - Anderssen, Adolf, 1858.??.??
+missed Be7 Qb6 Anderssen: Morphy, Paul - Anderssen, Adolf, 1858.??.??
+missed h4 Rd7 Anderssen: Anderssen, Adolf - Morphy, Paul, 1858.??.??
+found  Nd4 Nd4 Anderssen: Morphy, Paul - Anderssen, Adolf, 1858.??.??
+missed Kd2 Kd3 Anderssen: Anderssen, Adolf - Morphy, Paul, 1858.??.??
+found  Kd8 Kd8 Anderssen: Morphy, Paul - Anderssen, Adolf, 1858.??.??
+found  Qd2 Qd2 Anderssen: Anderssen, Adolf - Lange, Max, 1859.??.??
+found  Qxg7 Qxg7 Anderssen: Anderssen, Adolf - Suhle, Berthold, 1859.??.??
+found  Ngxe4 Ngxe4 Anderssen: Anderssen, Adolf - Suhle, Berthold, 1859.??.??
+found  Nxc3 Nxc3 Anderssen: Lange, Max - Anderssen, Adolf, 1859.??.??
+missed f6 c4 Anderssen: Lange, Max - Anderssen, Adolf, 1859.??.??
+found  Qxf2 Qxf2 Anderssen: Lange, Max - Anderssen, Adolf, 1859.??.??
+missed Be7 Qb6 Anderssen: Carstanjen - Anderssen, Adolf, 1859.??.??
+found  Kf8 Kf8 Anderssen: Suhle, Berthold - Anderssen, Adolf, 1859.??.??
+missed Be7 Qb6 Anderssen: Carstanjen - Anderssen, Adolf, 1859.??.??
+missed O-O dxe5 Anderssen: Hirschfeld, Philipp - Anderssen, Adolf, 1860.??.??
+found  Nxd4 Nxd4 Anderssen: De Riviere, Jules Arnous - Anderssen, Adolf, 1860.??.??
+missed d3 Kh7 Anderssen: De Riviere, Jules Arnous - Anderssen, Adolf, 1860.??.??
+missed Qg6 Qg5 Anderssen: Laroche - Anderssen, Adolf, 1860.??.??
+missed Qe2 Qb5 Anderssen: Anderssen, Adolf - Kolisch, Ignatz, 1860.??.??
+found  Kf8 Kf8 Anderssen: Kolisch, Ignatz - Anderssen, Adolf, 1860.??.??
+found  Rg6 Rg6 Anderssen: Kolisch, Ignatz - Anderssen, Adolf, 1860.??.??
+found  Rxf2 Rxf2 Anderssen: Anderssen, Adolf - Heer, Stefan, 1861.??.??
+found  Qc4 Qc4 Anderssen: Anderssen, Adolf - Kruijs, V., 1861.??.??
+found  Bc5 Bc5 Anderssen: Lelie - Anderssen, Adolf, 1861.??.??
+found  Kg8 Kg8 Anderssen: Pinedo, J. - Anderssen, Adolf, 1861.??.??
+found  Rxf3 Rxf3 Anderssen: Kloos, H. - Anderssen, Adolf, 1861.??.??
+found  Rxh4 Rxh4 Anderssen: Kolisch, Ignatz - Anderssen, Adolf, 1861.??.??
+found  Rxf2 Rxf2 Anderssen: Anderssen, Adolf - Dufresne, Jean, 1861.??.??
+missed cxd6 Bxe4 Anderssen: Dufresne, Jean - Anderssen, Adolf, 1861.??.??
+found  Kh7 Kh7 Anderssen: Dufresne, Jean - Anderssen, Adolf, 1861.??.??
+found  Rg2 Rg2 Anderssen: Anderssen, Adolf - NN, 1861.??.??
+found  Rxg3 Rxg3 Anderssen: Anderssen, Adolf - NN, 1861.??.??
+found  Kg6 Kg6 Anderssen: Gouda - Anderssen, Adolf, 1861.??.??
+missed Rxg2 Be3 Anderssen: Amelung, FK. - Anderssen, Adolf, 1862.??.??
+missed Nh5 Bd6 Anderssen: Mayet, Carl - Anderssen, Adolf, 1862.??.??
+found  Qe2 Qe2 Anderssen: Anderssen, Adolf - Medley, George Webb, 1862.??.??
+missed Rfe6 Qg5 Anderssen: Steinitz, William - Anderssen, Adolf, 1862.??.??
+found  Nd6 Nd6 Anderssen: Anderssen, Adolf - Blackburne, Joseph Henry, 1862.??.??
+found  Bh6 Bh6 Anderssen: Anderssen, Adolf - Dubois, Serafino, 1862.??.??
+found  Qe2 Qe2 Anderssen: Anderssen, Adolf - Green, Valentine, 1862.??.??
+found  Qh5 Qh5 Anderssen: Anderssen, Adolf - Paulsen, Louis, 1862.??.??
+found  Rxg2 Rxg2 Anderssen: Mongredien, Augustus - Anderssen, Adolf, 1862.??.??
+found  Ng6 Ng6 Anderssen: Paulsen, Louis - Anderssen, Adolf, 1862.??.??
+missed Kf8 Bd7 Anderssen: Rosanes, Jacob - Anderssen, Adolf, 1863.??.??
+found  Qf1 Qf1 Anderssen: Rosanes, Jacob - Anderssen, Adolf, 1863.??.??
+found  Kd7 Kd7 Anderssen: Neumann, Gustav Richard - Anderssen, Adolf, 1864.??.??
+found  Qd8 Qd8 Anderssen: Neumann, Gustav Richard - Anderssen, Adolf, 1864.??.??
+missed Re3 Nd6 Anderssen: Anderssen, Adolf - Schallopp, Emil, 1864.??.??
+found  exd5 exd5 Anderssen: Anderssen, Adolf - Mayet, Carl, 1864.??.??
+found  Qg4 Qg4 Anderssen: Schulten, John William - Anderssen, Adolf, 1865.??.??
+found  Nxg6 Nxg6 Anderssen: Anderssen, Adolf - Mayet, Carl, 1865.??.??
+found  Rxg7 Rxg7 Anderssen: Anderssen, Adolf - Schallopp, Emil, 1865.??.??
+found  Rxg5 Rxg5 Anderssen: Neumann, Gustav Richard - Anderssen, Adolf, 1865.??.??
+found  Qxc8 Qxc8 Anderssen: Knoore, V. - Anderssen, Adolf, 1866.??.??
+missed Rxe6 Rg3 Anderssen: Anderssen, Adolf - Neumann, Gustav Richard, 1866.??.??
+found  Qxh7 Qxh7 Anderssen: Anderssen, Adolf - NN, 1866.??.??
+found  h6 h6 Anderssen: Zukertort, Johannes Hermann - Anderssen, Adolf, 1866.??.??
+found  Rf2 Rf2 Anderssen: Anderssen, Adolf - Steinitz, William, 1866.??.??
+missed Nc5 Qh6 Anderssen: Steinitz, William - Anderssen, Adolf, 1866.??.??
+found  Nxd8 Nxd8 Anderssen: Anderssen, Adolf - Steinitz, William, 1866.??.??
+missed Rxc8 Rh2 Anderssen: Anderssen, Adolf - Mieses, Jacques, 1867.??.??
+found  Kh1 Kh1 Anderssen: Anderssen, Adolf - Schallopp, Emil, 1868.??.??
+found  Kxc7 Kxc7 Anderssen: Paulsen, Louis - Anderssen, Adolf, 1869.??.??
+found  Qxh7 Qxh7 Anderssen: Anderssen, Adolf - Zukertort, Johannes Hermann, 1869.??.??
+found  Be6 Be6 Anderssen: Rosenthal, Samuel - Anderssen, Adolf, 1870.??.??
+found  Kh1 Kh1 Anderssen: Anderssen, Adolf - Steinitz, William, 1870.??.??
+found  Rxh2 Rxh2 Anderssen: Steinitz, William - Anderssen, Adolf, 1870.??.??
+found  Bxf4 Bxf4 Anderssen: Winawer, Szymon - Anderssen, Adolf, 1870.??.??
+missed Bd4 Qc5 Anderssen: Blackburne, Joseph Henry - Anderssen, Adolf, 1870.??.??
+found  Rxg5 Rxg5 Anderssen: Anderssen, Adolf - Pitschel, Karl, 1871.??.??
+missed Qd1 Qb7 Anderssen: Anderssen, Adolf - Goering, Carl Theodor, 1871.??.??
+found  Qd4 Qd4 Anderssen: Cordel, Oskar - Anderssen, Adolf, 1871.??.??
+found  Nh5 Nh5 Anderssen: Anderssen, Adolf - Pitschel, Karl, 1872.??.??
+found  Kd3 Kd3 Anderssen: Anderssen, Adolf - Blackburne, Joseph Henry, 1873.??.??
+found  Kc2 Kc2 Anderssen: Anderssen, Adolf - Heral, Josef, 1873.??.??
+found  Qxg6 Qxg6 Anderssen: Anderssen, Adolf - Pitschel, Karl, 1873.??.??
+missed Bxg4 Bf4 Anderssen: Meitner, Philipp - Anderssen, Adolf, 1873.??.??
+missed Bxh4 Kg7 Anderssen: Paulsen, Louis - Anderssen, Adolf, 1876.??.??
+found  Kxf2 Kxf2 Anderssen: Anderssen, Adolf - Franke, August Wilhelm, 1877.??.??
+found  Be6 Be6 Anderssen: Anderssen, Adolf - Fritz, Alexander, 1878.??.??
+missed Raxe5 Kc2 Anderssen: Anderssen, Adolf - Winawer, Szymon, 1878.??.??
+found  Kd6 Kd6 Anderssen: Rosenthal, Samuel - Anderssen, Adolf, 1878.??.??
+found  Rb8 Rb8 Bird: Blackburne, Joseph Henry - Bird, Henry Edward, 1850.??.??
+found  Qh4 Qh4 Bird: Bird, Henry Edward - Horwitz, Bernhard, 1851.??.??
+found  Bxf7 Bxf7 Bird: Bird, Henry Edward - Horwitz, Bernhard, 1851.??.??
+found  Kf3 Kf3 Bird: Bird, Henry Edward - Horwitz, Bernhard, 1851.??.??
+found  Nxe4 Nxe4 Bird: Bird, Henry Edward - Horwitz, Bernhard, 1851.??.??
+found  Bd7 Bd7 Bird: Morphy, Paul - Bird, Henry Edward, 1858.??.??
+found  f6 f6 Bird: Steinitz, William - Bird, Henry Edward, 1862.??.??
+found  Qxb7 Qxb7 Bird: Bird, Henry Edward - Steinitz, William, 1866.??.??
+missed Qe4 Qg4 Bird: Bird, Henry Edward - Steinitz, William, 1866.??.??
+found  Qxh4 Qxh4 Bird: Bird, Henry Edward - NN, 1869.??.??
+found  Rg1 Rg1 Bird: Bird, Henry Edward - Wisker, John, 1873.??.??
+found  Re7 Re7 Bird: Bird, Henry Edward - Pitschel, Karl, 1873.??.??
+missed Rxf4 Bh4 Bird: Gelbfuhs, Oscar - Bird, Henry Edward, 1873.??.??
+found  Bxg2 Bxg2 Bird: Rosenthal, Samuel - Bird, Henry Edward, 1873.??.??
+found  Bxd5 Bxd5 Bird: MacDonnell, George Alcock - Bird, Henry Edward, 1875.??.??
+missed Ne7 Kd7 Bird: MacDonnell, George Alcock - Bird, Henry Edward, 1875.??.??
+missed Nxc7 Nc3 Bird: Bird, Henry Edward - Roberts, A., 1876.??.??
+missed Rb8 Re1 Bird: Blackburne, Joseph Henry - Bird, Henry Edward, 1879.??.??
+found  Rxf7 Rxf7 Bird: Mason, James - Bird, Henry Edward, 1882.??.??
+found  Rxe4 Rxe4 Bird: Winawer, Szymon - Bird, Henry Edward, 1882.??.??
+missed Ne5 Re1 Bird: Bird, Henry Edward - Meitner, Philipp, 1882.??.??
+missed Rxf6 Qc1 Bird: Bird, Henry Edward - Weiss, Miksa, 1882.??.??
+found  Qg3 Qg3 Bird: Bird, Henry Edward - Mason, James, 1882.??.??
+found  Kf8 Kf8 Bird: Rosenthal, Samuel - Bird, Henry Edward, 1883.??.??
+missed Qg5 Qh6 Bird: Bird, Henry Edward - Winawer, Szymon, 1883.??.??
+found  Rxg6 Rxg6 Bird: Bird, Henry Edward - Winawer, Szymon, 1883.??.??
+missed Ned4 Nfd4 Bird: Bird, Henry Edward - Rosenthal, Samuel, 1883.??.??
+missed Nd4 a5 Bird: Bird, Henry Edward - Blackburne, Joseph Henry, 1883.??.??
+found  Rxc5 Rxc5 Bird: Bird, Henry Edward - Zukertort, Johannes Hermann, 1883.??.??
+found  Nd6 Nd6 Bird: Mortimer, James - Bird, Henry Edward, 1883.??.??
+missed Qg3 Nxe7 Bird: Bird, Henry Edward - Noa, Josef, 1883.??.??
+missed Re3 Qe3 Bird: Bird, Henry Edward - Fritz, Alexander, 1883.??.??
+found  Rxe5 Rxe5 Bird: Bird, Henry Edward - Fritz, Alexander, 1883.??.??
+found  Kxg2 Kxg2 Bird: Bird, Henry Edward - Schallopp, Emil, 1885.??.??
+missed Nd1 Kh2 Bird: Bird, Henry Edward - Englisch, Berthold, 1885.??.??
+found  Bxb5 Bxb5 Bird: Berger, Johann Nepomuk - Bird, Henry Edward, 1885.??.??
+missed Kh6 Kh8 Bird: Martinez, Dion M - Bird, Henry Edward, 1889.??.??
+missed Qf6 Bxf4 Bird: MacLeod, Nicholas - Bird, Henry Edward, 1889.??.??
+found  Rh6 Rh6 Bird: Burille, Constant Fedinand - Bird, Henry Edward, 1889.??.??
+found  Kc2 Kc2 Bird: Bird, Henry Edward - MacLeod, Nicholas, 1889.??.??
+found  Nd2 Nd2 Bird: Bird, Henry Edward - MacLeod, Nicholas, 1889.??.??
+found  Ne7 Ne7 Bird: Lasker, Emanuel - Bird, Henry Edward, 1890.??.??
+found  g7 g7 Bird: Bird, Henry Edward - Mieses, Jacques, 1895.??.??
+missed Nd5 Nxf5 Blackburne: Blackburne, Joseph Henry - Chinnery, WM., 1862.??.??
+found  Rf7 Rf7 Blackburne: Steinitz, William - Blackburne, Joseph Henry, 1862.??.??
+found  Bxf7 Bxf7 Blackburne: Blackburne, Joseph Henry - Evelyn, WJ., 1862.??.??
+found  Rxb2 Rxb2 Blackburne: Blackburne, Joseph Henry - Barnes, Thomas Wilson, 1862.??.??
+found  Nd5 Nd5 Blackburne: Blackburne, Joseph Henry - Steinkuehler, G., 1863.??.??
+missed Kd8 Kf8 Blackburne: Neumann, Gustav Richard - Blackburne, Joseph Henry, 1867.??.??
+found  Be4 Be4 Blackburne: Blackburne, Joseph Henry - Hamel , S., 1867.??.??
+missed gxf4 Bxf1 Blackburne: Harper , B. - Blackburne, Joseph Henry, 1868.??.??
+missed Bf5 Nf3 Blackburne: Gamman - Blackburne, Joseph Henry, 1869.??.??
+found  Na5 Na5 Blackburne: Steinitz, William - Blackburne, Joseph Henry, 1870.??.??
+found  Rxg6 Rxg6 Blackburne: Blackburne, Joseph Henry - Steinitz, William, 1870.??.??
+found  Bxb7 Bxb7 Blackburne: Von Minckwitz, Johannes - Blackburne, Joseph Henry, 1870.??.??
+found  Qh5 Qh5 Blackburne: NN - Blackburne, Joseph Henry, 1870.??.??
+found  Rf6 Rf6 Blackburne: Blackburne, Joseph Henry - NN, 1871.??.??
+found  Kg4 Kg4 Blackburne: Blackburne, Joseph Henry - Grube, Burnett, 1871.??.??
+missed c6 cxb6 Blackburne: Blackburne, Joseph Henry - Grimwood, 1873.??.??
+found  Bb5 Bb5 Blackburne: Blackburne, Joseph Henry - Schwarz, Adolf, 1873.??.??
+found  Nxg5 Nxg5 Blackburne: Blackburne, Joseph Henry - Paulsen, Louis, 1873.??.??
+found  Rxc7 Rxc7 Blackburne: Blackburne, Joseph Henry - Peyer, T., 1875.??.??
+missed Nd6 Na7 Blackburne: Blackburne, Joseph Henry - NN, 1875.??.??
+found  Ke2 Ke2 Blackburne: Blackburne, Joseph Henry - NN, 1875.??.??
+found  Bc4 Bc4 Blackburne: Blackburne, Joseph Henry - Philp, 1875.??.??
+found  Nxe4 Nxe4 Blackburne: Steinitz, William - Blackburne, Joseph Henry, 1876.??.??
+found  Bd6 Bd6 Blackburne: Zukertort, Johannes Hermann - Blackburne, Joseph Henry, 1876.??.??
+found  Rxa2 Rxa2 Blackburne: Mason, James - Blackburne, Joseph Henry, 1878.??.??
+missed Qg7 Rf8 Blackburne: Pitschel, Karl - Blackburne, Joseph Henry, 1878.??.??
+found  Bd3 Bd3 Blackburne: Blackburne, Joseph Henry - Pitschel, Karl, 1878.??.??
+missed Qe2 Qc2 Blackburne: Blackburne, Joseph Henry - Pitschel, Karl, 1878.??.??
+found  Bd2 Bd2 Blackburne: Blackburne, Joseph Henry - McLennan, G., 1879.??.??
+found  Rd1 Rd1 Blackburne: Blackburne, Joseph Henry - Schiffman, 1880.??.??
+missed Kg8 Kxg7 Blackburne: Meitner, Philipp - Blackburne, Joseph Henry, 1882.??.??
+found  axb6 axb6 Blackburne: Englisch, Berthold - Blackburne, Joseph Henry, 1883.??.??
+found  Reg5 Reg5 Blackburne: Blackburne, Joseph Henry - Mortimer, James, 1883.??.??
+found  Rxb2 Rxb2 Blackburne: Riemann, Fritz - Blackburne, Joseph Henry, 1883.??.??
+found  Qa6 Qa6 Blackburne: Blackburne, Joseph Henry - Mason, James, 1883.??.??
+found  Nfxd4 Nfxd4 Blackburne: Blackburne, Joseph Henry - Hruby, Vincenz, 1883.??.??
+missed Nxh5 Rg3 Blackburne: Blackburne, Joseph Henry - Chamier, 1885.??.??
+found  gxf5 gxf5 Blackburne: Harmonist, Max - Blackburne, Joseph Henry, 1887.??.??
+missed Nxg2 h5 Blackburne: Alapin, Simon - Blackburne, Joseph Henry, 1887.??.??
+missed Ke3 Kd2 Blackburne: Blackburne, Joseph Henry - Zukertort, Johannes Hermann, 1887.??.??
+found  Nxd4 Nxd4 Blackburne: Blackburne, Joseph Henry - Zukertort, Johannes Hermann, 1887.??.??
+found  Kf7 Kf7 Blackburne: Zukertort, Johannes Hermann - Blackburne, Joseph Henry, 1887.??.??
+missed Rxf4 Bd6 Blackburne: Mackenzie, George Henry - Blackburne, Joseph Henry, 1888.??.??
+found  Nd3 Nd3 Blackburne: Burn, Amos - Blackburne, Joseph Henry, 1889.??.??
+found  Kd6 Kd6 Blackburne: MacLeod, Nicholas - Blackburne, Joseph Henry, 1889.??.??
+missed Kd7 Rb2 Blackburne: Hanham, James Moore - Blackburne, Joseph Henry, 1889.??.??
+found  h5 h5 Blackburne: Pollock, William Henry Kraus - Blackburne, Joseph Henry, 1889.??.??
+found  Kf2 Kf2 Blackburne: Blackburne, Joseph Henry - Martinez, Dion M, 1889.??.??
+found  Rxe6 Rxe6 Blackburne: Blackburne, Joseph Henry - Showalter, Jackson Whipps, 1889.??.??
+missed Rxg7 Nh5 Blackburne: Blackburne, Joseph Henry - Lipschuetz, Samuel, 1889.??.??
+missed Rfd8 Rdf7 Blackburne: Martinez, Dion M - Blackburne, Joseph Henry, 1889.??.??
+found  Nxf5 Nxf5 Blackburne: Mieses, Jacques - Blackburne, Joseph Henry, 1892.??.??
+missed Ke3 Rh1 Blackburne: Blackburne, Joseph Henry - Von Bardeleben, Curt, 1892.??.??
+missed Re1 Ne6 Blackburne: Blackburne, Joseph Henry - Paulsen, Wilfried, 1892.??.??
+found  Kd7 Kd7 Blackburne: NN - Blackburne, Joseph Henry, 1894.??.??
+found  Nf4 Nf4 Blackburne: Seuffert, Paul Klemens - Blackburne, Joseph Henry, 1894.??.??
+missed Rxb6 Ra1 Blackburne: Blackburne, Joseph Henry - Albin, Adolf, 1895.??.??
+found  Rxe5 Rxe5 Blackburne: Teichmann, Richard - Blackburne, Joseph Henry, 1895.??.??
+found  Kh8 Kh8 Blackburne: Janowsky, Dawid Markelowicz - Blackburne, Joseph Henry, 1896.??.??
+missed Bxf5 Bxf2 Blackburne: Schallopp, Emil - Blackburne, Joseph Henry, 1896.??.??
+found  Rxe4 Rxe4 Blackburne: Blackburne,J/Pillsbury,H - Schiffers,E/Steinitz,W, 1896.??.??
+missed g3 Qf5 Blackburne: Blackburne,J/Pillsbury,H - Schiffers,E/Steinitz,W, 1896.??.??
+missed d5 Nc5 Blackburne: Blackburne, Joseph Henry - Albin, Adolf, 1896.??.??
+found  Kc1 Kc1 Blackburne: Blackburne, Joseph Henry - Halprin, Alexander, 1898.??.??
+missed Rxe4 Rb4 Blackburne: Blackburne, Joseph Henry - Baird, David Graham, 1898.??.??
+found  Rh1 Rh1 Blackburne: Lasker, Emanuel - Blackburne, Joseph Henry, 1899.??.??
+found  Kh1 Kh1 Blackburne: Blackburne, Joseph Henry - Pillsbury, Harry Nelson, 1899.??.??
+found  Kh2 Kh2 Blackburne: Blackburne, Joseph Henry - Pillsbury, Harry Nelson, 1899.??.??
+missed Ng4 Bxf1 Blackburne: Steinitz, William - Blackburne, Joseph Henry, 1899.??.??
+found  Bxa3 Bxa3 Blackburne: Alapin, Simon - Blackburne, Joseph Henry, 1905.??.??
+missed c5 Ng3 Blackburne: Blackburne, Joseph Henry - John, Walter, 1906.??.??
+missed Be2 Ba4 Blackburne: Blackburne, Joseph Henry - Bernstein, Ossip, 1907.??.??
+found  Nxd4 Nxd4 Blackburne: Blackburne, Joseph Henry - Nimzowitsch, Aaron, 1907.??.??
+missed Qxf4 Ke5 Blackburne: Schories, G. - Blackburne, Joseph Henry, 1907.??.??
+found  Ng4 Ng4 Blackburne: Blackburne, Joseph Henry - Nimzowitsch, Aaron, 1914.??.??
+found  Ne7 Ne7 Blackburne: Alekhine, Alexander - Blackburne, Joseph Henry, 1914.??.??
+missed Rxe5 Nxe8 Chigorin: Chigorin, Mikhail - Davidov, Mikhail, 1874.??.??
+missed Rg1 Qf5 Chigorin: Chigorin, Mikhail - Yakubovich, 1879.??.??
+found  Rxh2 Rxh2 Chigorin: Schiffers, Emanuel Stepanovich - Chigorin, Mikhail, 1879.??.??
+found  Kb2 Kb2 Chigorin: Chigorin, Mikhail - Schiffers, Emanuel Stepanovich, 1879.??.??
+found  Rd4 Rd4 Chigorin: Schiffers, Emanuel Stepanovich - Chigorin, Mikhail, 1879.??.??
+found  Ke2 Ke2 Chigorin: Chigorin, Mikhail - Berger, Johann Nepomuk, 1881.??.??
+missed Qxb2 Ng8 Chigorin: Alapin, Simon - Chigorin, Mikhail, 1881.??.??
+missed Rxd5 c4 Chigorin: Chigorin, Mikhail - Mackenzie, George Henry, 1882.??.??
+missed Bf4 Be6 Chigorin: Chigorin, Mikhail - Meitner, Philipp, 1882.??.??
+found  Kh2 Kh2 Chigorin: Chigorin, Mikhail - Steinitz, William, 1882.??.??
+missed Qf2 Qxe6 Chigorin: Englisch, Berthold - Chigorin, Mikhail, 1883.??.??
+missed Rhe8 Rae8 Chigorin: Steinitz, William - Chigorin, Mikhail, 1883.??.??
+found  Kxh6 Kxh6 Chigorin: Mason, James - Chigorin, Mikhail, 1883.??.??
+found  Rxe4 Rxe4 Chigorin: Mason, James - Chigorin, Mikhail, 1883.??.??
+missed Bxf7 d4 Chigorin: Chigorin, Mikhail - De Riviere, Jules Arnous, 1883.??.??
+found  Kg8 Kg8 Chigorin: Weiss, Miksa - Chigorin, Mikhail, 1889.??.??
+found  Kg8 Kg8 Chigorin: Pollock, William Henry Kraus - Chigorin, Mikhail, 1889.??.??
+found  Kd2 Kd2 Chigorin: Chigorin, Mikhail - Martinez, Dion M, 1889.??.??
+found  Rxe3 Rxe3 Chigorin: Delmar, Eugene - Chigorin, Mikhail, 1889.??.??
+missed Nh4 Nxf6 Chigorin: Chigorin, Mikhail - Steinitz, William, 1890.??.??
+missed Kh7 Rf7 Chigorin: Steinitz, William - Chigorin, Mikhail, 1890.??.??
+found  Rxf3 Rxf3 Chigorin: Gunsberg, Isidor - Chigorin, Mikhail, 1890.??.??
+found  g5 g5 Chigorin: Gunsberg, Isidor - Chigorin, Mikhail, 1890.??.??
+found  dxe5 dxe5 Chigorin: Chigorin, Mikhail - Gunsberg, Isidor, 1890.??.??
+missed Bxf4 Nxf4 Chigorin: Gunsberg, Isidor - Chigorin, Mikhail, 1890.??.??
+found  Nd3 Nd3 Chigorin: Gunsberg, Isidor - Chigorin, Mikhail, 1890.??.??
+found  Rf3 Rf3 Chigorin: Chigorin, Mikhail - Steinitz, William, 1892.??.??
+found  Ne5 Ne5 Chigorin: Chigorin, Mikhail - Steinitz, William, 1892.??.??
+found  Qd3 Qd3 Chigorin: Chigorin, Mikhail - Steinitz, William, 1892.??.??
+found  Bxg7 Bxg7 Chigorin: Chigorin, Mikhail - Steinitz, William, 1892.??.??
+missed Qxh4 Bd8 Chigorin: Solovtsov, A. - Chigorin, Mikhail, 1892.??.??
+missed Qf7 Rf7 Chigorin: Ascharin - Chigorin, Mikhail, 1892.??.??
+found  Qh6 Qh6 Chigorin: Tarrasch, Siegbert - Chigorin, Mikhail, 1893.??.??
+missed Qe4 Qd5 Chigorin: Burn, Amos - Chigorin, Mikhail, 1895.??.??
+found  Rc2 Rc2 Chigorin: Chigorin, Mikhail - Albin, Adolf, 1895.??.??
+found  Kd1 Kd1 Chigorin: Chigorin, Mikhail - Pillsbury, Harry Nelson, 1895.??.??
+missed Qg7 Qe7 Chigorin: Chigorin, Mikhail - Pillsbury, Harry Nelson, 1895.??.??
+found  dxc6 dxc6 Chigorin: Chigorin, Mikhail - Steinitz, William, 1895.??.??
+missed Kh1 Qe3 Chigorin: Chigorin, Mikhail - Albin, Adolf, 1896.??.??
+found  Qe3 Qe3 Chigorin: Chigorin, Mikhail - Schiffers, Emanuel Stepanovich, 1896.??.??
+found  Nd5 Nd5 Chigorin: Lasker, Emanuel - Chigorin, Mikhail, 1896.??.??
+missed Rfe1 a3 Chigorin: Chigorin, Mikhail - Schiffers, Emanuel Stepanovich, 1897.??.??
+missed Nxg7 exd5 Chigorin: Chigorin, Mikhail - Suechting, Hugo, 1897.??.??
+found  Kf3 Kf3 Chigorin: Chigorin, Mikhail - Schiffers, Emanuel Stepanovich, 1897.??.??
+found  Kg8 Kg8 Chigorin: Schiffers, Emanuel Stepanovich - Chigorin, Mikhail, 1897.??.??
+found  Kc7 Kc7 Chigorin: Charousek, Rudolf Rezso - Chigorin, Mikhail, 1898.??.??
+missed Bxc7 d5 Chigorin: Chigorin, Mikhail - Steinitz, William, 1898.??.??
+found  Kxb5 Kxb5 Chigorin: Baird, David Graham - Chigorin, Mikhail, 1898.??.??
+found  Kf8 Kf8 Chigorin: Schiffers, Emanuel Stepanovich - Chigorin, Mikhail, 1898.??.??
+found  Ke8 Ke8 Chigorin: Schiffers, Emanuel Stepanovich - Chigorin, Mikhail, 1898.??.??
+missed a5 Bxb3 Chigorin: Mason, James - Chigorin, Mikhail, 1900.??.??
+found  Rxf6 Rxf6 Chigorin: Chigorin, Mikhail - Marquez Sterling, Manuel, 1900.??.??
+missed Rf7 Nb6 Chigorin: Sybin, I. - Chigorin, Mikhail, 1900.??.??
+found  Rhf8 Rhf8 Chigorin: Marshall, Frank James - Chigorin, Mikhail, 1901.??.??
+found  Kg8 Kg8 Chigorin: Yankovich, Boris - Chigorin, Mikhail, 1901.??.??
+found  Bd3 Bd3 Chigorin: Chigorin, Mikhail - Rosenkrantz, Karl Wilhelm, 1901.??.??
+missed Be3 Rf4 Chigorin: Mieses, Jacques - Chigorin, Mikhail, 1902.??.??
+found  exd5 exd5 Chigorin: Chigorin, Mikhail - Eisenberg, LR., 1902.??.??
+missed Nd7 c5 Chigorin: Lasker, Emanuel - Chigorin, Mikhail, 1903.??.??
+missed Kxa4 Ba3 Chigorin: Lebedev, Sergey Fedorovich - Chigorin, Mikhail, 1903.??.??
+found  Bxb4 Bxb4 Chigorin: Kulomzin, Viacheslav Nikolaev - Chigorin, Mikhail, 1903.??.??
+missed Qxf4 d4 Chigorin: Breev, V. - Chigorin, Mikhail, 1903.??.??
+missed Qb5 Nxd6 Chigorin: Chigorin, Mikhail - Teichmann, Richard, 1903.??.??
+found  Rg3 Rg3 Chigorin: Chigorin, Mikhail - Marshall, Frank James, 1903.??.??
+missed Rxc5 Bf4 Chigorin: Chigorin, Mikhail - Marco, Georg, 1903.??.??
+found  d4 d4 Chigorin: Barry, JF. - Chigorin, Mikhail, 1904.??.??
+found  Bb4 Bb4 Chigorin: Mieses, Jacques - Chigorin, Mikhail, 1904.??.??
+missed Rxe5 Bxe5 Chigorin: Chigorin, Mikhail - Marco, Georg, 1905.??.??
+found  Kxe1 Kxe1 Chigorin: Chigorin, Mikhail - Tarrasch, Siegbert, 1905.??.??
+missed Kc2 Ra8 Chigorin: Chigorin, Mikhail - Leonhardt, Paul Saladin, 1905.??.??
+missed Bc5 Rb8 Chigorin: Alapin, Simon - Chigorin, Mikhail, 1905.??.??
+found  Kc4 Kc4 Chigorin: Chigorin, Mikhail - Schlechter, Carl, 1905.??.??
+found  Bd3 Bd3 Chigorin: Chigorin, Mikhail - Forgacs, Leo, 1906.??.??
+missed Bxg7 Bc3 Chigorin: Chigorin, Mikhail - Forgacs, Leo, 1906.??.??
+missed Nxf7 Bxf7 Chigorin: Chigorin, Mikhail - Przepiorka, Dawid, 1906.??.??
+found  Rxe5 Rxe5 Chigorin: Alapin, Simon - Chigorin, Mikhail, 1906.??.??
+found  Rxa2 Rxa2 Chigorin: Chigorin, Mikhail - Olland, Adolf Georg, 1907.??.??
+found  Bxh7 Bxh7 Chigorin: Chigorin, Mikhail - Spielmann, Rudolf, 1907.??.??
+found  Kh2 Kh2 Chigorin: Chigorin, Mikhail - Marshall, Frank James, 1907.??.??
+found  e5 e5 Marshall: Marshall, Frank James - Hymes, Edward, 1900.??.??
+found  Rxf6 Rxf6 Marshall: Schlechter, Carl - Marshall, Frank James, 1900.??.??
+missed Nxf6 Ra8 Marshall: Showalter, Jackson Whipps - Marshall, Frank James, 1900.??.??
+missed Qd5 Ne2 Marshall: Karpinski, L. - Marshall, Frank James, 1901.??.??
+found  Rg1 Rg1 Marshall: Marshall, Frank James - Gunsberg, Isidor, 1901.??.??
+found  O-O-O O-O-O Marshall: Marshall, Frank James - Mason, James, 1901.??.??
+found  Bf8 Bf8 Marshall: Mieses, Jacques - Marshall, Frank James, 1902.??.??
+missed Rxd7 Ng5 Marshall: Marshall, Frank James - Schlechter, Carl, 1902.??.??
+found  Bxh7 Bxh7 Marshall: Marshall, Frank James - Von Scheve, Theodor, 1902.??.??
+found  Qxd4 Qxd4 Marshall: Reggio, Arturo - Marshall, Frank James, 1902.??.??
+missed Rb8 Kc8 Marshall: Pillsbury, Harry Nelson - Marshall, Frank James, 1903.??.??
+found  Rxd6 Rxd6 Marshall: Marshall, Frank James - Moreau, C., 1903.??.??
+missed Bc4 Rf5 Marshall: Marshall, Frank James - Schlechter, Carl, 1903.??.??
+found  Bxf2 Bxf2 Marshall: Schlechter, Carl - Marshall, Frank James, 1904.??.??
+found  Qc5 Qc5 Marshall: Marshall, Frank James - Showalter, Jackson Whipps, 1904.??.??
+found  Kxg3 Kxg3 Marshall: Marshall, Frank James - Mieses, Jacques, 1904.??.??
+found  Rxa2 Rxa2 Marshall: Marshall, Frank James - Marco, Georg, 1904.??.??
+missed Re2 Rde7 Marshall: Mieses, Jacques - Marshall, Frank James, 1904.??.??
+found  Ke2 Ke2 Marshall: Marshall, Frank James - Marco, Georg, 1904.??.??
+found  Rxf5 Rxf5 Marshall: Schrader, Edward F - Marshall, Frank James, 1904.??.??
+found  Nxd5 Nxd5 Marshall: Marshall, Frank James - Schwietzer, George, 1904.??.??
+missed Qe6 Qf8 Marshall: Alapin, Simon - Marshall, Frank James, 1905.??.??
+missed Kd8 Kf8 Marshall: Napier, William Ewart - Marshall, Frank James, 1905.??.??
+missed Kd8 Kf8 Marshall: Napier, William Ewart - Marshall, Frank James, 1905.??.??
+found  Nxb2 Nxb2 Marshall: Tarrasch, Siegbert - Marshall, Frank James, 1905.??.??
+found  Nd2 Nd2 Marshall: Marshall, Frank James - Leonhardt, Paul Saladin, 1905.??.??
+missed Rac1 Rhe1 Marshall: Marshall, Frank James - Leonhardt, Paul Saladin, 1905.??.??
+found  Ne5 Ne5 Marshall: Marshall, Frank James - Burn, Amos, 1905.??.??
+found  Qxg5 Qxg5 Marshall: Burn, Amos - Marshall, Frank James, 1905.??.??
+found  Nf6 Nf6 Marshall: Bleijkmans - Marshall, Frank James, 1905.??.??
+found  e3 e3 Marshall: Marshall, Frank James - Oskam, Gerard, 1905.??.??
+found  Rxg7 Rxg7 Marshall: Marshall, Frank James - Duras, Oldrich, 1905.??.??
+missed Rxh7 Rh6 Marshall: Marshall, Frank James - Te Kolste, Jan Willem, 1905.??.??
+found  Nxf2 Nxf2 Marshall: Spielmann, Rudolf - Marshall, Frank James, 1905.??.??
+missed Kd3 Kf3 Marshall: Marshall, Frank James - Leonhardt, Paul Saladin, 1906.??.??
+missed Nxh7 Ne4 Marshall: Marshall, Frank James - Wolf, Heinrich, 1906.??.??
+found  Nxb4 Nxb4 Marshall: Swiderski, Rudolf - Marshall, Frank James, 1906.??.??
+found  Qxe4 Qxe4 Marshall: Marshall, Frank James - Spielmann, Rudolf, 1907.??.??
+found  Rc3 Rc3 Marshall: Marshall, Frank James - Spielmann, Rudolf, 1907.??.??
+found  Nf6 Nf6 Marshall: Marshall, Frank James - Schlechter, Carl, 1907.??.??
+found  Bxd4 Bxd4 Marshall: Marshall, Frank James - Lasker, Emanuel, 1907.??.??
+missed Ne7 g4 Marshall: Marshall, Frank James - Lasker, Emanuel, 1907.??.??
+found  Qd4 Qd4 Marshall: Mieses, Jacques - Marshall, Frank James, 1908.??.??
+missed Rxa2 Kd6 Marshall: Fritz, Alexander - Marshall, Frank James, 1908.??.??
+found  e4 e4 Marshall: Marshall, Frank James - John, Walter, 1908.??.??
+found  Kd3 Kd3 Marshall: Marshall, Frank James - Salwe, Georg, 1908.??.??
+found  Rfe6 Rfe6 Marshall: Salwe, Georg - Marshall, Frank James, 1908.??.??
+found  Kf8 Kf8 Marshall: Salwe, Georg - Marshall, Frank James, 1908.??.??
+found  Kf2 Kf2 Marshall: Marshall, Frank James - Alapin, Simon, 1908.??.??
+missed Qd3 Kf8 Marshall: Swiderski, Rudolf - Marshall, Frank James, 1908.??.??
+found  Qd3 Qd3 Marshall: Jaffe, Charles - Marshall, Frank James, 1909.??.??
+found  Qe3 Qe3 Marshall: Marshall, Frank James - Capablanca, Jose Raul, 1909.??.??
+found  Nd7 Nd7 Marshall: Capablanca, Jose Raul - Marshall, Frank James, 1909.??.??
+found  Qxf3 Qxf3 Marshall: Marshall, Frank James - Showalter, Jackson Whipps, 1909.??.??
+found  Rxf4 Rxf4 Marshall: Speijer, Abraham - Marshall, Frank James, 1910.??.??
+found  Kf4 Kf4 Marshall: Marshall, Frank James - Koehnlein, Friedrich, 1910.??.??
+found  f5 f5 Marshall: Marshall, Frank James - Duras, Oldrich, 1910.??.??
+missed Qh4 Nxd4 Marshall: Leonhardt, Paul Saladin - Marshall, Frank James, 1911.??.??
+found  Nxc6 Nxc6 Marshall: Marshall, Frank James - Rabinovich, Abram, 1911.??.??
+found  Bxb2 Bxb2 Marshall: Perlis, Julius - Marshall, Frank James, 1911.??.??
+missed Ne4 Re6 Marshall: Rotlewi, Georg A - Marshall, Frank James, 1911.??.??
+missed Rxe3 Ba6 Marshall: Suechting, Hugo - Marshall, Frank James, 1911.??.??
+missed O-O Bxc3 Marshall: Black, Roy Turnbull - Marshall, Frank James, 1911.??.??
+missed Qxg3 Qxf5 Marshall: Maroczy, Geza - Marshall, Frank James, 1911.??.??
+missed cxd5 Nxd7 Marshall: Marshall, Frank James - Balla, Zoltan, 1912.??.??
+missed Nxd4 Kg7 Marshall: Alapin, Simon - Marshall, Frank James, 1912.??.??
+missed Bb2 Qxd2 Marshall: Marshall, Frank James - Burn, Amos, 1912.??.??
+missed Kf7 Kd7 Marshall: Leonhardt, Paul Saladin - Marshall, Frank James, 1912.??.??
+found  Nbxd4 Nbxd4 Marshall: Marshall, Frank James - Chajes, Oscar, 1913.??.??
+found  O-O-O O-O-O Marshall: Mieses, Jacques - Marshall, Frank James, 1914.??.??
+missed Qf3 Bxe3 Marshall: Mieses, Jacques - Marshall, Frank James, 1914.??.??
+missed Bxa2 Rb8 Marshall: Vidmar, Milan Sr - Marshall, Frank James, 1914.??.??
+found  Nxd4 Nxd4 Marshall: Tarrasch, Siegbert - Marshall, Frank James, 1914.??.??
+found  Qxc4 Qxc4 Marshall: Capablanca, Jose Raul - Marshall, Frank James, 1914.??.??
+found  Bxb4 Bxb4 Marshall: Alekhine, Alexander - Marshall, Frank James, 1914.??.??
+found  Bxe4 Bxe4 Marshall: Marshall, Frank James - Alekhine, Alexander, 1914.??.??
+found  Nc3 Nc3 Marshall: Marshall, Frank James - Tarrasch, Siegbert, 1914.??.??
+found  Qf4 Qf4 Marshall: Kupchik, Abraham - Marshall, Frank James, 1915.??.??
+found  Bxf2 Bxf2 Marshall: Black, Roy Turnbull - Marshall, Frank James, 1918.??.??
+found  Rxg3 Rxg3 Marshall: Morrison, John Stuart - Marshall, Frank James, 1918.??.??
+missed Rxc6 Bxc6 Marshall: Marshall, Frank James - Lasker, Edward, 1923.??.??
+found  Re2 Re2 Marshall: Marshall, Frank James - Lasker, Emanuel, 1924.??.??
+missed Re3 Re2 Marshall: Lasker, Edward - Marshall, Frank James, 1924.??.??
+found  Nd5 Nd5 Marshall: Marshall, Frank James - Opocensky, Karel, 1925.??.??
+found  Nxf2 Nxf2 Marshall: Yates, Frederick - Marshall, Frank James, 1925.??.??
+found  Rxh7 Rxh7 Marshall: Marshall, Frank James - Gruenfeld, Ernst, 1925.??.??
+found  Bd2 Bd2 Marshall: Marshall, Frank James - Ilyin Zhenevsky, Alexander, 1925.??.??
+found  Qb3 Qb3 Marshall: Marshall, Frank James - Verlinsky, Boris, 1925.??.??
+found  Rxg7 Rxg7 Marshall: Marshall, Frank James - Kupchik, Abraham, 1926.??.??
+missed Rh4 Rh1 Marshall: Yates, Frederick - Marshall, Frank James, 1928.??.??
+found  Rxd5 Rxd5 Marshall: Marshall, Frank James - Spielmann, Rudolf, 1928.??.??
+found  Rxg7 Rxg7 Marshall: Marshall, Frank James - Vajda, Arpad, 1928.??.??
+found  Qd8 Qd8 Marshall: Cintron, Rafael - Marshall, Frank James, 1929.??.??
+found  Nxd4 Nxd4 Marshall: Marshall, Frank James - Colle, Edgar, 1929.??.??
+found  Rxf4 Rxf4 Marshall: Weenink, Henri Gerard - Marshall, Frank James, 1930.??.??
+found  Kd2 Kd2 Marshall: Marshall, Frank James - Levy, Louis, 1941.??.??
+missed Qxa3 Qe7 Marshall: Lasker, Edward - Marshall, Frank James, 1941.??.??
+found  Rxf4 Rxf4 Morphy: Morphy, Paul - NN, 1850.??.??
+missed Bxf3 b6 Morphy: Mc Connell, L. - Morphy, Paul, 1852.??.??
+missed g6 Kf8 Morphy: Meek, Alexander Beaufort - Morphy, Paul, 1855.??.??
+found  Qxe7 Qxe7 Morphy: Meek, Alexander Beaufort - Morphy, Paul, 1855.??.??
+missed Nxd6 Rf3 Morphy: Morphy, Paul - Meek, Alexander Beaufort, 1857.??.??
+found  Bxc6 Bxc6 Morphy: Lichtenhein, Theodor - Morphy, Paul, 1857.??.??
+found  Qb4 Qb4 Morphy: Meek, Alexander Beaufort - Morphy, Paul, 1857.??.??
+missed Rxd4 Ka5 Morphy: Morphy, Paul - Paulsen, Louis, 1857.??.??
+missed Qxf3 Qxa6 Morphy: Paulsen, Louis - Morphy, Paul, 1857.??.??
+found  Rg1 Rg1 Morphy: Morphy, Paul - Wills, A., 1858.??.??
+missed Nf6 Nxc6 Morphy: Morphy, Paul - Freeman, J., 1858.??.??
+found  Qxc5 Qxc5 Morphy: Morphy, Paul - Carr, J., 1858.??.??
+found  Nbd2 Nbd2 Morphy: Morphy, Paul - Deacon, Frederic, 1858.??.??
+missed Nh5 Rh2 Morphy: Morphy, Paul - Medley, George Webb, 1858.??.??
+found  Ne5 Ne5 Morphy: Barnes, Thomas Wilson - Morphy, Paul, 1858.??.??
+found  Qe2 Qe2 Morphy: Morphy, Paul - Barnes, Thomas Wilson, 1858.??.??
+found  Kd2 Kd2 Morphy: Morphy, Paul - Loewenthal, Johann Jacob, 1858.??.??
+found  Bxg2 Bxg2 Morphy: Loewenthal, Johann Jacob - Morphy, Paul, 1858.??.??
+missed Nxf7 d4 Morphy: Morphy, Paul - Forde, A., 1858.??.??
+missed Nc3 Qg6 Morphy: Morphy, Paul - NN, 1858.??.??
+found  Rxg7 Rxg7 Morphy: Morphy, Paul - NN, 1858.??.??
+found  Nxf7 Nxf7 Morphy: Morphy, Paul - NN, 1858.??.??
+found  Nxf7 Nxf7 Morphy: Morphy, Paul - NN, 1858.??.??
+found  Nxf7 Nxf7 Morphy: Morphy, Paul - NN, 1858.??.??
+found  Kg7 Kg7 Morphy: Journoud, Paul - Morphy, Paul, 1858.??.??
+found  Kd8 Kd8 Morphy: Baucher, H. - Morphy, Paul, 1858.??.??
+found  Nb6 Nb6 Morphy: Morphy, Paul - Bornemann, 1858.??.??
+missed Nxb6 Qa3 Morphy: Morphy, Paul - Loewenthal, Johann Jacob, 1859.??.??
+found  Bxa3 Bxa3 Morphy: Morphy, Paul - Loewenthal, Johann Jacob, 1859.??.??
+found  Nd6 Nd6 Morphy: Morphy, Paul - Mongredien, Augustus, 1859.??.??
+missed Bd6 e3 Morphy: Mongredien, Augustus - Morphy, Paul, 1859.??.??
+missed Nd5 Bxh6 Morphy: Morphy, Paul - Tilghman, 1859.??.??
+found  Qxe6 Qxe6 Morphy: Morphy, Paul - Smyth, S., 1859.??.??
+missed Nf3 Nxh3 Morphy: De Riviere, Jules Arnous - Morphy, Paul, 1863.??.??
+found  Kxg7 Kxg7 Morphy: De Riviere, Jules Arnous - Morphy, Paul, 1863.??.??
+found  Kh7 Kh7 Morphy: De Riviere, Jules Arnous - Morphy, Paul, 1863.??.??
+found  Kb7 Kb7 Spielmann: Bleijkmans - Spielmann, Rudolf, 1905.??.??
+found  Qxe1 Qxe1 Spielmann: Spielmann, Rudolf - Leonhardt, Paul Saladin, 1906.??.??
+missed Bxf7 Rxf7 Spielmann: Spielmann, Rudolf - Przepiorka, Dawid, 1906.??.??
+found  h5 h5 Spielmann: Przepiorka, Dawid - Spielmann, Rudolf, 1906.??.??
+missed Nxe5 Bxc5 Spielmann: Spielmann, Rudolf - Schlechter, Carl, 1906.??.??
+found  Rxe4 Rxe4 Spielmann: Berger, Johann Nepomuk - Spielmann, Rudolf, 1907.??.??
+found  Rxh2 Rxh2 Spielmann: Rubinstein, Akiba - Spielmann, Rudolf, 1907.??.??
+found  Bxd5 Bxd5 Spielmann: Spielmann, Rudolf - Forgacs, Leo, 1907.??.??
+found  Kxg2 Kxg2 Spielmann: Spielmann, Rudolf - Znosko Borovsky, Eugene, 1907.??.??
+missed Nd6 Bd2 Spielmann: Spielmann, Rudolf - Shoosmith, Hector William, 1907.??.??
+found  Rxg7 Rxg7 Spielmann: Spielmann, Rudolf - Shoosmith, Hector William, 1907.??.??
+found  Bd5 Bd5 Spielmann: Spielmann, Rudolf - Albin, Adolf, 1907.??.??
+missed Nxe5 Qe1 Spielmann: Spielmann, Rudolf - Maroczy, Geza, 1907.??.??
+missed Ncxb5 Nxd5 Spielmann: Spielmann, Rudolf - John, Walter, 1908.??.??
+found  Kd8 Kd8 Spielmann: Treybal, Karel - Spielmann, Rudolf, 1908.??.??
+missed Be4 c5 Spielmann: Maroczy, Geza - Spielmann, Rudolf, 1908.??.??
+missed Kf1 Kd2 Spielmann: Spielmann, Rudolf - Von Bardeleben, Curt, 1908.??.??
+found  Be6 Be6 Spielmann: Tartakower, Saviely - Spielmann, Rudolf, 1908.??.??
+found  Kd8 Kd8 Spielmann: Alapin, Simon - Spielmann, Rudolf, 1908.??.??
+found  Rac1 Rac1 Spielmann: Spielmann, Rudolf - Forgacs, Leo, 1910.??.??
+missed Nf5 Ndb5 Spielmann: Spielmann, Rudolf - Mieses, Jacques, 1910.??.??
+missed Ka2 Bd1 Spielmann: Spielmann, Rudolf - Mieses, Jacques, 1910.??.??
+found  Nxd4 Nxd4 Spielmann: Schenkein, J. - Spielmann, Rudolf, 1910.??.??
+found  Rxc6 Rxc6 Spielmann: Spielmann, Rudolf - Burn, Amos, 1911.??.??
+missed bxc5 Rxe6 Spielmann: Spielmann, Rudolf - Rabinovich, Abram, 1911.??.??
+found  Ng6 Ng6 Spielmann: Spielmann, Rudolf - Rubinstein, Akiba, 1911.??.??
+found  Nxe4 Nxe4 Spielmann: Tartakower, Saviely - Spielmann, Rudolf, 1911.??.??
+found  Qxe7 Qxe7 Spielmann: Spielmann, Rudolf - Leonhardt, Paul Saladin, 1911.??.??
+found  Qh3 Qh3 Spielmann: Spielmann, Rudolf - Leonhardt, Paul Saladin, 1912.??.??
+found  Qf3 Qf3 Spielmann: Rubinstein, Akiba - Spielmann, Rudolf, 1912.??.??
+found  O-O O-O Spielmann: Spielmann, Rudolf - Salwe, Georg, 1912.??.??
+found  Rad8 Rad8 Spielmann: Breyer, Gyula - Spielmann, Rudolf, 1912.??.??
+found  Kxd7 Kxd7 Spielmann: Burn, Amos - Spielmann, Rudolf, 1912.??.??
+missed Rxd5 a5 Spielmann: Treybal, Karel - Spielmann, Rudolf, 1912.??.??
+found  Kc7 Kc7 Spielmann: Balla, Zoltan - Spielmann, Rudolf, 1912.??.??
+found  Rf8 Rf8 Spielmann: Lowcki, Moishe Leopoldowicz - Spielmann, Rudolf, 1912.??.??
+found  Kf7 Kf7 Spielmann: Lowcki, Moishe Leopoldowicz - Spielmann, Rudolf, 1912.??.??
+found  Nxe4 Nxe4 Spielmann: Spielmann, Rudolf - Leonhardt, Paul Saladin, 1912.??.??
+found  Kc8 Kc8 Spielmann: Aurbach, Arnold - Spielmann, Rudolf, 1912.??.??
+found  Rxc3 Rxc3 Spielmann: Aurbach, Arnold - Spielmann, Rudolf, 1912.??.??
+missed Qh8 Bxc3 Spielmann: Szekely, Jeno - Spielmann, Rudolf, 1912.??.??
+missed Bxe4 Qb6 Spielmann: Rubinstein, Akiba - Spielmann, Rudolf, 1912.??.??
+missed Qd2 Qc2 Spielmann: Spielmann, Rudolf - Teichmann, Richard, 1912.??.??
+found  c6 c6 Spielmann: Johner, Paul F - Spielmann, Rudolf, 1914.??.??
+found  h6 h6 Spielmann: Nyholm, Gustaf - Spielmann, Rudolf, 1914.??.??
+found  Rh6 Rh6 Spielmann: Spielmann, Rudolf - Nyholm, Gustaf, 1914.??.??
+found  Nc4 Nc4 Spielmann: Fahrni, Hans - Spielmann, Rudolf, 1914.??.??
+missed Kg2 Kh2 Spielmann: Spielmann, Rudolf - Vidmar, Milan Sr, 1914.??.??
+missed Bxh7 Bf5 Spielmann: Spielmann, Rudolf - Haralds, Constantin, 1919.??.??
+found  h4 h4 Spielmann: Spielmann, Rudolf - Haralds, Constantin, 1919.??.??
+missed Qg4 Bxc4 Spielmann: Spielmann, Rudolf - Hakansson, Arthur, 1919.??.??
+missed Qb8 Rd2 Spielmann: Spielmann, Rudolf - Hakansson, Arthur, 1919.??.??
+missed Ke8 Ke7 Spielmann: Bogoljubow, Efim - Spielmann, Rudolf, 1919.??.??
+found  Nxg3 Nxg3 Spielmann: Bogoljubow, Efim - Spielmann, Rudolf, 1919.??.??
+found  Rxh6 Rxh6 Spielmann: Bogoljubow, Efim - Spielmann, Rudolf, 1919.??.??
+found  Kh8 Kh8 Spielmann: Bogoljubow, Efim - Spielmann, Rudolf, 1919.??.??
+found  Kh3 Kh3 Spielmann: Spielmann, Rudolf - Rubinstein, Akiba, 1919.??.??
+found  Ng8 Ng8 Spielmann: Tarrasch, Siegbert - Spielmann, Rudolf, 1920.??.??
+found  Rd2 Rd2 Spielmann: Spielmann, Rudolf - Rubinstein, Akiba, 1920.??.??
+found  Kxe2 Kxe2 Spielmann: Spielmann, Rudolf - Rubinstein, Akiba, 1921.??.??
+found  Rxf6 Rxf6 Spielmann: Spielmann, Rudolf - Tartakower, Saviely, 1921.??.??
+found  Bxf5 Bxf5 Spielmann: Spielmann, Rudolf - Tartakower, Saviely, 1921.??.??
+found  Rc6 Rc6 Spielmann: Spielmann, Rudolf - Tartakower, Saviely, 1921.??.??
+missed Ne4 Qb5 Spielmann: Spielmann, Rudolf - Reti, Richard, 1921.??.??
+found  Nh6 Nh6 Spielmann: Spielmann, Rudolf - Tarrasch, Siegbert, 1922.??.??
+found  Qb4 Qb4 Spielmann: Saemisch, Fritz - Spielmann, Rudolf, 1922.??.??
+found  c3 c3 Spielmann: Spielmann, Rudolf - Reti, Richard, 1922.??.??
+missed c6 Bd7 Spielmann: Alekhine, Alexander - Spielmann, Rudolf, 1923.??.??
+found  Kf2 Kf2 Spielmann: Spielmann, Rudolf - Saemisch, Fritz, 1923.??.??
+missed Nd2 Be5 Spielmann: Spielmann, Rudolf - Loman, Rudolf, 1923.??.??
+missed Rxd5 Bc4 Spielmann: Spielmann, Rudolf - Opocensky, Karel, 1923.??.??
+found  Qb8 Qb8 Spielmann: Spielmann, Rudolf - Takacs, Sandor, 1923.??.??
+found  Kg8 Kg8 Spielmann: Nielson, A. - Spielmann, Rudolf, 1924.??.??
+found  Qxf8 Qxf8 Spielmann: Miliani, Luigi - Spielmann, Rudolf, 1924.??.??
+found  Qa8 Qa8 Spielmann: Treybal, Karel - Spielmann, Rudolf, 1925.??.??
+found  Rc1 Rc1 Spielmann: Spielmann, Rudolf - Yates, Frederick, 1925.??.??
+missed Rxd5 Kf8 Spielmann: Torre Repetto, Carlos - Spielmann, Rudolf, 1925.??.??
+missed Rxg3 Qxh3 Spielmann: Rubinstein, Akiba - Spielmann, Rudolf, 1925.??.??
+found  Rxf1 Rxf1 Spielmann: Spielmann, Rudolf - List, Paul, 1926.??.??
+missed Nxg7 Qg4 Spielmann: Spielmann, Rudolf - Canal, Esteban, 1926.??.??
+found  Qxc3 Qxc3 Spielmann: Gruenfeld, Ernst - Spielmann, Rudolf, 1926.??.??
+found  Rxe7 Rxe7 Spielmann: Spielmann, Rudolf - Yates, Frederick, 1926.??.??
+found  Bg8 Bg8 Spielmann: Tartakower, Saviely - Spielmann, Rudolf, 1926.??.??
+missed Rxe7 f4 Spielmann: Spielmann, Rudolf - Wahle, V., 1926.??.??
+found  Nxe4 Nxe4 Spielmann: Saemisch, Fritz - Spielmann, Rudolf, 1927.??.??
+found  Bxe6 Bxe6 Spielmann: Saemisch, Fritz - Spielmann, Rudolf, 1927.??.??
+missed Bf3 Bd7 Spielmann: Machate, Gottlieb - Spielmann, Rudolf, 1927.??.??
+missed Rxf2 b5 Spielmann: Bogoljubow, Efim - Spielmann, Rudolf, 1927.??.??
+found  c7 c7 Spielmann: Spielmann, Rudolf - Hilse, Wilhelm Heinrich, 1927.??.??
+found  Nxe5 Nxe5 Spielmann: Spielmann, Rudolf - Ahues, Carl Oscar, 1927.??.??
+found  Rg5 Rg5 Spielmann: Preusse, August Georg - Spielmann, Rudolf, 1927.??.??
+found  f5 f5 Spielmann: Spielmann, Rudolf - Tartakower, Saviely, 1928.??.??
+found  Qg4 Qg4 Spielmann: Matisons, Hermanis - Spielmann, Rudolf, 1929.??.??
+found  Bc8 Bc8 Spielmann: Menchik, Vera - Spielmann, Rudolf, 1929.??.??
+missed Qd3 Qe2 Spielmann: Spielmann, Rudolf - Colle, Edgar, 1929.??.??
+found  Kg2 Kg2 Spielmann: Spielmann, Rudolf - Yates, Frederick, 1929.??.??
+found  Nxe5 Nxe5 Spielmann: Spielmann, Rudolf - Addicks, JH., 1930.??.??
+found  Bxh7 Bxh7 Spielmann: Spielmann, Rudolf - Kashdan, Isaac, 1931.??.??
+found  Qf1 Qf1 Spielmann: Spielmann, Rudolf - Tartakower, Saviely, 1931.??.??
+found  Kh6 Kh6 Spielmann: Pirc, Vasja - Spielmann, Rudolf, 1931.??.??
+missed Kg1 h3 Spielmann: Spielmann, Rudolf - Baratz, Abraham, 1931.??.??
+found  Kg1 Kg1 Spielmann: Spielmann, Rudolf - Pirc, Vasja, 1931.??.??
+found  Kf1 Kf1 Spielmann: Spielmann, Rudolf - Eliskases, Erich Gottlieb, 1932.??.??
+found  Rxd6 Rxd6 Spielmann: Bogoljubow, Efim - Spielmann, Rudolf, 1932.??.??
+found  Bxd4 Bxd4 Spielmann: Spielmann, Rudolf - Bogoljubow, Efim, 1932.??.??
+missed Nxf4 g6 Spielmann: Spielmann, Rudolf - Bogoljubow, Efim, 1932.??.??
+found  Rxd2 Rxd2 Spielmann: Engel, Jindrich - Spielmann, Rudolf, 1932.??.??
+found  Qe7 Qe7 Spielmann: Stoltz, Goesta - Spielmann, Rudolf, 1932.??.??
+found  Rxf6 Rxf6 Spielmann: Spielmann, Rudolf - Stoltz, Goesta, 1932.??.??
+found  Bxd3 Bxd3 Spielmann: Stoltz, Goesta - Spielmann, Rudolf, 1932.??.??
+found  Qd8 Qd8 Spielmann: Ribera, Angel - Spielmann, Rudolf, 1934.06.04
+missed Rd7 Rc1 Spielmann: Spielmann, Rudolf - Asztalos, Lajos, 1934.??.??
+missed e5 Nf6 Spielmann: Goglidze, Victor Arsentievich - Spielmann, Rudolf, 1935.??.??
+missed Nxf7 Nd7 Spielmann: Spielmann, Rudolf - Chekhover, Vitaly, 1935.??.??
+missed Rf5 Qd4 Spielmann: Spielmann, Rudolf - Flohr, Salo, 1935.??.??
+missed Rxb5 Rbc6 Spielmann: Eliskases, Erich Gottlieb - Spielmann, Rudolf, 1935.??.??
+missed c6 Bd7 Spielmann: Friedemann, Gunnar - Spielmann, Rudolf, 1935.??.??
+found  Qxg6 Qxg6 Spielmann: Spielmann, Rudolf - Hoenlinger, Baldur, 1936.10.19
+missed Nxg7 Rf3 Spielmann: Spielmann, Rudolf - Eliskases, Erich Gottlieb, 1936.??.??
+found  Bxc2 Bxc2 Spielmann: Spielmann, Rudolf - Eliskases, Erich Gottlieb, 1937.??.??
+found  Nxb4 Nxb4 Spielmann: Bogoljubow, Efim - Spielmann, Rudolf, 1938.??.??
+missed Rad1 Nxd7 Spielmann: Spielmann, Rudolf - Thomas, George Alan, 1938.??.??
+found  Nxd1 Nxd1 Steinitz: Lenhof - Steinitz, William, 1859.??.??
+found  Rxd2 Rxd2 Steinitz: Hamppe, Carl - Steinitz, William, 1859.??.??
+found  Rxf7 Rxf7 Steinitz: Steinitz, William - Reiner, 1860.??.??
+found  Kf8 Kf8 Steinitz: Reiner - Steinitz, William, 1860.??.??
+found  Rxf7 Rxf7 Steinitz: Steinitz, William - Lange, Max, 1860.??.??
+missed Bxf7 Nd2 Steinitz: Steinitz, William - Lange, Max, 1860.??.??
+found  d5 d5 Steinitz: Steinitz, William - Lange, Max, 1860.??.??
+missed Rxh7 Qxg4 Steinitz: Steinitz, William - Mongredien, Augustus, 1862.??.??
+found  Qc6 Qc6 Steinitz: Dubois, Serafino - Steinitz, William, 1862.??.??
+found  Rc2 Rc2 Steinitz: Dubois, Serafino - Steinitz, William, 1862.??.??
+found  Qg7 Qg7 Steinitz: Owen, John - Steinitz, William, 1862.??.??
+missed Qg6 Qc8 Steinitz: Dubois, Serafino - Steinitz, William, 1862.??.??
+missed Rf1 Bxf7 Steinitz: Steinitz, William - Dubois, Serafino, 1862.??.??
+missed Nxh7 Bb3 Steinitz: Steinitz, William - Mongredien, Augustus, 1863.??.??
+found  dxe6 dxe6 Steinitz: Steinitz, William - Rock, 1863.??.??
+found  Nc7 Nc7 Steinitz: Steinitz, William - Deacon, Frederic, 1863.??.??
+found  Qe2 Qe2 Steinitz: Steinitz, William - Deacon, Frederic, 1863.??.??
+found  Qe2 Qe2 Steinitz: Steinitz, William - Green, Valentine, 1864.??.??
+missed Bd4 Qa3 Steinitz: MacDonnell, George Alcock - Steinitz, William, 1865.??.??
+missed Rxe6 Rc5 Steinitz: Steinitz, William - Cordner, E., 1865.??.??
+missed Nf6 exd6 Steinitz: Steinitz, William - Duffy, 1865.??.??
+found  Kd8 Kd8 Steinitz: NN - Steinitz, William, 1865.??.??
+found  Kf1 Kf1 Steinitz: Steinitz, William - Burden, Francis, 1865.??.??
+found  Rxc6 Rxc6 Steinitz: Steinitz, William - Burden, Francis, 1865.??.??
+found  Qb4 Qb4 Steinitz: Steinitz, William - Hamel , S., 1867.??.??
+found  Kf2 Kf2 Steinitz: Steinitz, William - Fraser Mitchell, James, 1867.??.??
+found  Nxd2 Nxd2 Steinitz: Steinitz, William - Fraser Mitchell, James, 1867.??.??
+found  axb4 axb4 Steinitz: Steinitz, William - Loyd, Sam, 1867.??.??
+found  Kd7 Kd7 Steinitz: Wisker, John - Steinitz, William, 1869.??.??
+found  Qxe4 Qxe4 Steinitz: Stern, Adolf - Steinitz, William, 1870.??.??
+found  Qg8 Qg8 Steinitz: Stern, Adolf - Steinitz, William, 1870.??.??
+missed O-O d5 Steinitz: Steinitz, William - Neumann, Gustav Richard, 1870.??.??
+found  Kf6 Kf6 Steinitz: Neumann, Gustav Richard - Steinitz, William, 1870.??.??
+found  Kh7 Kh7 Steinitz: Von Minckwitz, Johannes - Steinitz, William, 1870.??.??
+missed Rxf6 a5 Steinitz: Steinitz, William - Paulsen, Louis, 1870.??.??
+found  Kd8 Kd8 Steinitz: Rosenthal, Samuel - Steinitz, William, 1870.??.??
+found  Bxf4 Bxf4 Steinitz: Steinitz, William - Rosenthal, Samuel, 1870.??.??
+found  Qxf2 Qxf2 Steinitz: Steinitz, William - NN, 1870.??.??
+found  Ng5 Ng5 Steinitz: Steinitz, William - NN, 1870.??.??
+missed Bf4 Ra1 Steinitz: Steinitz, William - Potter, N., 1871.??.??
+found  Kc1 Kc1 Steinitz: Steinitz, William - Sich, 1871.??.??
+missed Kf2 Ke2 Steinitz: Steinitz, William - Eschwege, 1871.??.??
+missed Qxh3 Qg4 Steinitz: Fisher - Steinitz, William, 1872.??.??
+found  Bb5 Bb5 Steinitz: Steinitz, William - Zukertort, Johannes Hermann, 1872.??.??
+found  a6 a6 Steinitz: Zukertort, Johannes Hermann - Steinitz, William, 1872.??.??
+found  Rxc4 Rxc4 Zukertort: Zukertort, Johannes Hermann - Knorre, Victor, 1866.??.??
+found  Nxg7 Nxg7 Zukertort: Zukertort, Johannes Hermann - Knorre, Victor, 1866.??.??
+found  Re6 Re6 Zukertort: Zukertort, Johannes Hermann - Englisch, Berthold, 1878.??.??
+found  Bxg6 Bxg6 Zukertort: Winawer, Szymon - Zukertort, Johannes Hermann, 1878.??.??
+found  Rxg6 Rxg6 Zukertort: Zukertort, Johannes Hermann - Winawer, Szymon, 1878.??.??
+found  Kh1 Kh1 Zukertort: Zukertort, Johannes Hermann - Rosenthal, Samuel, 1878.??.??
+found  Qxf7 Qxf7 Zukertort: Zukertort, Johannes Hermann - Rosenthal, Samuel, 1878.??.??
+found  Qxf8 Qxf8 Zukertort: Zukertort, Johannes Hermann - Von Minckwitz, Johannes, 1881.??.??
+missed Ne4 a4 Zukertort: Zukertort, Johannes Hermann - Ware, Preston, 1882.??.??
+missed h6 cxb2 Zukertort: Paulsen, Louis - Zukertort, Johannes Hermann, 1882.??.??
+found  f4 f4 Zukertort: Zukertort, Johannes Hermann - Winawer, Szymon, 1883.??.??
+found  Nxd5 Nxd5 Zukertort: Zukertort, Johannes Hermann - Winawer, Szymon, 1883.??.??
+missed b3 Bh4 Zukertort: Mason, James - Zukertort, Johannes Hermann, 1883.??.??
+found  Re3 Re3 Zukertort: Zukertort, Johannes Hermann - Steinitz, William, 1883.??.??
+found  Nxg2 Nxg2 Zukertort: Englisch, Berthold - Zukertort, Johannes Hermann, 1883.??.??
+missed Kf7 Ke8 Zukertort: Englisch, Berthold - Zukertort, Johannes Hermann, 1883.??.??
+missed Qxf7 Qf3 Zukertort: Zukertort, Johannes Hermann - Mason, James, 1883.??.??
+found  Rd5 Rd5 Zukertort: Steinitz, William - Zukertort, Johannes Hermann, 1886.??.??
+found  Nd5 Nd5 Zukertort: Zukertort, Johannes Hermann - Steinitz, William, 1886.??.??
+missed Bxh7 Qh3 Zukertort: Zukertort, Johannes Hermann - Steinitz, William, 1886.??.??
+found  Ke2 Ke2 Zukertort: Zukertort, Johannes Hermann - Weiss, Miksa, 1887.??.??
+found  Bxg7 Bxg7 Zukertort: Zukertort, Johannes Hermann - Harmonist, Max, 1887.??.??
