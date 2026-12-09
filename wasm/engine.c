@@ -411,7 +411,7 @@ struct Thread {
   u32 keyStack[2 * (UNDO + MAX_PLY + 8)]; i32 ks;
   PawnEntry pawns[PT_SIZE];
   double nodes, start, softDeadline, hardDeadline, nodeLimit;
-  i32 seldepth, stopped, rootBest, rootBestScore, id, reportInfo;
+  i32 seldepth, stopped, rootBest, rootBestScore, rootSafe, id, reportInfo;
   i32 pvBuf[MAX_PLY];
   // results of the last search
   i32 bestMove, bestScore, depthDone;
@@ -663,7 +663,7 @@ static int negamax(Thread *th, int depth, int alpha, int beta, int ply, int canN
 
 static int root(Thread *th, int depth, int alpha, int beta) {
   Board *b = &th->b;
-  th->rootBest = 0; th->rootBestScore = -INF;
+  th->rootBest = 0; th->rootBestScore = -INF; th->rootSafe = 0;
   TTEntry e; int ttMove = ttGet(b, &e) ? e.move : 0;
   th->keyStack[th->ks++] = b->h0; th->keyStack[th->ks++] = b->h1;
   int best = -INF, orig = alpha;
@@ -684,7 +684,9 @@ static int root(Thread *th, int depth, int alpha, int beta) {
     unmake(b);
     if (th->stopped) { th->ks -= 2; return 0; }
     if (score > best) { best = score; th->rootBest = m; th->rootBestScore = score; }
-    if (score > alpha) alpha = score;
+    // Only a move that beat alpha has an exact or lower-bound score; fail-low scores are upper bounds and
+    // can't be compared, so an unfinished iteration may only play rootSafe (fix from the NNUE thread).
+    if (score > alpha) { th->rootSafe = m; alpha = score; }
     if (alpha >= beta) break;
   }
   th->ks -= 2;
@@ -843,7 +845,7 @@ EXPORT(search) i32 search(Thread *th, double movetime, i32 maxDepthIn, double no
     } else score = root(th, depth, -INF, INF);
     if (th->stopped) {
       th->ks = ks0;
-      if (th->rootBest && th->rootBestScore > -INF && depth > 1) bestMove = th->rootBest;
+      if (th->rootSafe && depth > 1) bestMove = th->rootSafe;
       break;
     }
     bestMove = th->rootBest; bestScore = score; th->depthDone = depth;

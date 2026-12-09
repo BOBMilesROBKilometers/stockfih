@@ -2,7 +2,7 @@
 // Engine-vs-engine match: JS engine (web/engine.js) and/or the WASM core, single or multi-threaded.
 //   node wasm/match.js --a wasm --b js --openings 8moves.epd --games 200 --movetime 100 --concurrency 4
 //   node wasm/match.js --a wasm:4 --b wasm:1 --games 100 --movetime 200 --concurrency 1
-// Engine spec: js | js:path/to/engine.js | wasm[:threads]. Every opening is played twice with colours swapped.
+// Engine spec: js | js:path/to/engine.js | wasm[:threads]. --neta/--netb (or --net for both) load an NNUE file into a WASM side. Every opening is played twice with colours swapped.
 const fs = require('fs'), path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const ROOT = path.join(__dirname, '..');
@@ -47,7 +47,7 @@ if (isMainThread) {
 } else {
   const a = workerData;
   const JS = require(path.join(ROOT, 'web/engine.js'));
-  async function makeEngine(spec) {
+  async function makeEngine(spec, net) {
     const [kind, opt] = spec.split(':');
     if (kind === 'js') {
       const src = fs.readFileSync(opt ? path.resolve(opt) : path.join(ROOT, 'web/engine.js'), 'utf8');
@@ -59,18 +59,18 @@ if (isMainThread) {
     if (threads === 1) {
       const W = require('./stockfih-wasm.js');
       const e = await W.create(fs.readFileSync(path.join(__dirname, 'stockfih.wasm')), { ttBits: +(a.ttbits || 20) });
-      if (a.net) e.loadNet(fs.readFileSync(a.net));
+      if (net) e.loadNet(fs.readFileSync(net));
       return { newGame: () => e.newGame(), search: (b, lim) => e.search(b, lim) };
     }
     const SMP = require('./smp.js');
     const pool = await SMP.create({ wasm: fs.readFileSync(path.join(__dirname, 'stockfih-mt.wasm')), threads, ttBits: +(a.ttbits || 20), spawn: () => new Worker(path.join(__dirname, 'smp-worker.js')) });
-    if (a.net) pool.loadNet(fs.readFileSync(a.net));
+    if (net) pool.loadNet(fs.readFileSync(net));
     return { newGame: () => pool.newGame(), search: (b, lim) => pool.search(b, lim), quit: () => pool.terminate() };
   }
   // A JS engine loaded from another file has its own Board class: rebuild the game in it (keeps repetition history).
   function replay(S, b) { const nb = new S.Board(b.startFen); for (const m of b.moves) nb.play(m); return nb; }
   (async () => {
-    const A = await makeEngine(a.a), B = await makeEngine(a.b);
+    const A = await makeEngine(a.a, a.neta || a.net), B = await makeEngine(a.b, a.netb || a.net);
     const limits = a.nodes ? { nodes: +a.nodes } : a.depth ? { depth: +a.depth } : { movetime: +(a.movetime || 100) };
     parentPort.on('message', async msg => {
       if (msg.quit) { if (A.quit) A.quit(); if (B.quit) B.quit(); process.exit(0); }
