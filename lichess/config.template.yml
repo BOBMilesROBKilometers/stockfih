@@ -101,7 +101,7 @@ matchmaking:
   allow_matchmaking: true          # challenge other bots by itself when idle
   allow_during_games: false
   challenge_variant: "standard"
-  challenge_timeout: 1             # minutes idle before it looks for a new opponent
+  challenge_timeout: 1             # minutes idle before it looks for a new opponent (lichess-bot waits at least 60 s between challenges)
   challenge_initial_time:
     - 60
     - 180
@@ -110,7 +110,7 @@ matchmaking:
     - 1
     - 2
     - 3
-  opponent_rating_difference: 300
+  opponent_rating_difference: 600  # wide pool: a new bot gets turned down a lot
   rating_preference: "none"
-  challenge_mode: "rated"          # rated games, so the bot gets a real rating
+  challenge_mode: "random"         # mix of rated and casual; more bots accept casual games
   challenge_filter: "coarse"       # stop re-challenging bots that declined
