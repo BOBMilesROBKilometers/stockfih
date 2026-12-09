@@ -24,3 +24,22 @@ python match.py --games 20 --elo 1600 --tc 10+0.1   # play vs strength-limited S
 
 ## Limits
 Python move generation gives roughly 30-40k nodes/second, which is the main ceiling. Search depth is around 8-10 ply in a few seconds.
+
+## Self-play training (Dec 2026)
+Tools in `train/` (all use the fast JS engine under Node, `web/engine.js`, which exposes `setParams`/`setSearchParams`):
+- `selfplay_gen.js`: engine plays itself from varied openings and writes quiet positions with search score and game result.
+- `selfplay_tune.py`: Texel-tunes every evaluation weight, piece-square tables included, on that data (`pip install chess numpy scipy`).
+- `match.js`: version-vs-version match (fixed nodes or time per move, colour-swapped opening pairs, Elo with error bar).
+- `spsa.js`: SPSA self-play tuning of the search settings (pruning margins, reductions), the way Stockfish's fishtest works.
+
+Results so far, all vs the current engine:
+| Experiment | Games | Elo |
+|---|---|---|
+| Retune all eval weights on 437k self-play positions (search-score + result target) | 800 | -6 ± 20 |
+| Same, game results only | 600 | -6 ± 25 |
+| Add mobility + king-zone attacks + pawn shield, tuned | 300 (equal nodes) | +25 ± 36 |
+| Same, at equal time (engine 35-50% slower) | 240 | -84 ± 41 |
+| SPSA-tuned search settings (5,000 game pairs) | 600 | +5 ± 23 |
+
+Takeaways: the PeSTO evaluation is already at its optimum for this feature set, and at browser speeds the engine is speed-bound (about 150 Elo per doubling of speed at 0.1 s/move), so new evaluation terms only pay off if they are nearly free to compute.
+
