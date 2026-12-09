@@ -1,10 +1,18 @@
 __pycache__/
 *.pyc
-# Large game collections and opening books stay out of git
-data/
+# Large game collections, raw downloads and analysis dumps stay out of git
+data/games/
+data/raw/
+data/extra/
+data/analysis/*.json
+data/analysis/*.jsonl
 *.pgn
 *.pgn.zst
+*.zip
+# Opening books are big; only the engine's and the Lichess bot's books are tracked
 *.bin
+!data/books/masters_analyzed.bin
+!lichess/books/*.bin
 web/index.html
 # Endgame tables are generated (node web/build_tables.js, ~7 min, 43 MB)
 web/tb/

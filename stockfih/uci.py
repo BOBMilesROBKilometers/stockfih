@@ -2,8 +2,10 @@
 import os
 import sys
 import threading
+import random
 
 import chess
+import chess.polyglot
 
 from .search import Searcher, Limits, MATE_BOUND, MATE
 from .tablebase import Tablebases, OwnTables
@@ -66,9 +68,31 @@ def _parse_go(tokens):
     return Limits(**kw)
 
 
+_BOOKS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "books")
+# Prefer the Stockfish-checked master book; fall back to the raw master book.
+DEFAULT_BOOK = next((p for p in (os.path.join(_BOOKS, "masters_analyzed.bin"), os.path.join(_BOOKS, "masters.bin"))
+                     if os.path.exists(p)), os.path.join(_BOOKS, "masters_analyzed.bin"))
+
+
+def book_move(path, board):
+    """Pick a move from a Polyglot book (weighted by how often masters played it), or None."""
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        with chess.polyglot.open_reader(path) as reader:
+            entries = [e for e in reader.find_all(board) if e.weight > 0]
+    except (OSError, ValueError):
+        return None
+    if not entries:
+        return None
+    return random.choices([e.move for e in entries], weights=[e.weight for e in entries])[0]
+
+
 def main():
     tables = Tablebases(own_folder=OWN_TB)
     searcher = Searcher(tablebases=tables if tables.own else None)
+    own_book = True
+    book_file = DEFAULT_BOOK
     searcher.on_info = _on_info
     board = chess.Board()
     thread = None
@@ -94,22 +118,29 @@ def main():
             _send("option name Hash type spin default 256 min 1 max 4096")
             _send("option name SyzygyPath type string default <empty>")
             _send("option name OwnTablebases type check default true")
+            _send("option name OwnBook type check default true")
+            _send(f"option name BookFile type string default {DEFAULT_BOOK}")
             _send("uciok")
         elif cmd == "isready":
             _send("readyok")
         elif cmd == "setoption":
             # setoption name Hash value N  -> roughly 100 bytes per Python TT entry
-            if "Hash" in tokens and "value" in tokens:
-                mb = int(tokens[tokens.index("value") + 1])
-                searcher.hash_entries = max(10_000, mb * 10_000)
-            elif "SyzygyPath" in tokens and "value" in tokens:
-                path = " ".join(tokens[tokens.index("value") + 1:])
-                tables.set_syzygy("" if path == "<empty>" else path)
-                searcher.tb = tables if (tables.own or tables.syzygy) else None
-            elif "OwnTablebases" in tokens and "value" in tokens:
-                on = tokens[tokens.index("value") + 1].lower() == "true"
-                tables.own = OwnTables(OWN_TB) if on and os.path.isdir(OWN_TB) else None
-                searcher.tb = tables if (tables.own or tables.syzygy) else None
+            if "value" in tokens:
+                name = " ".join(tokens[tokens.index("name") + 1:tokens.index("value")]).lower()
+                value = " ".join(tokens[tokens.index("value") + 1:])
+                if name == "hash":
+                    searcher.hash_entries = max(10_000, int(value) * 10_000)
+                elif name == "syzygypath":
+                    tables.set_syzygy("" if value == "<empty>" else value)
+                    searcher.tb = tables if (tables.own or tables.syzygy) else None
+                elif name == "owntablebases":
+                    on = value.lower() == "true"
+                    tables.own = OwnTables(OWN_TB) if on and os.path.isdir(OWN_TB) else None
+                    searcher.tb = tables if (tables.own or tables.syzygy) else None
+                elif name == "ownbook":
+                    own_book = value.lower() == "true"
+                elif name == "bookfile":
+                    book_file = value
         elif cmd == "ucinewgame":
             wait()
             searcher.new_game()
@@ -119,6 +150,11 @@ def main():
         elif cmd == "go":
             wait()
             lim = _parse_go(tokens)
+            mv = book_move(book_file, board) if own_book else None
+            if mv is not None:
+                _send(f"info string book move {mv.uci()}")
+                _send(f"bestmove {mv.uci()}")
+                continue
             thread = threading.Thread(target=run, args=(board.copy(), lim), daemon=True)
             thread.start()
         elif cmd == "stop":
