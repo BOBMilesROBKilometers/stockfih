@@ -378,7 +378,42 @@ static int nnEvaluate(const Board *b) {
   return e > 20000 ? 20000 : e < -20000 ? -20000 : e;
 }
 
+static int RULE50_FROM = 0, RULE50_DIV = 200, ENDGAME_SCALE = 1;
+static int evaluate0(Thread *th, const Board *b);
+static inline int sqColor(int q) { return ((q & 7) + (q >> 3)) & 1; }
+// Endgame knowledge the net lacks: share of the score (out of 64) the stronger side st keeps.
+// Same rules as endgameScale in web/engine.js.
+static int endgameScale(const Board *b, int st) {
+  int wk = st ^ 1, sg = st == 0 ? 1 : -1; const i8 *pc = b->pcount, *pl = b->plist;
+  int sP = pc[sg * PAWN + 6], wP = pc[-sg * PAWN + 6];
+  int sN = pc[sg * KNIGHT + 6], sB = pc[sg * BISHOP + 6], sR = pc[sg * ROOK + 6], sQ = pc[sg * QUEEN + 6];
+  int wN = pc[-sg * KNIGHT + 6], wB = pc[-sg * BISHOP + 6], wR = pc[-sg * ROOK + 6], wQ = pc[-sg * QUEEN + 6];
+  int sM = b->nonMat[st], wM = b->nonMat[wk];
+  if (!sP && sM - wM <= MG_VALUE[BISHOP]) return sM < MG_VALUE[ROOK] ? 0 : wM <= MG_VALUE[BISHOP] ? 4 : 14;
+  if (sP && sB && !sN && !sR && !sQ) {
+    int c = sg * BISHOP + 6, col = -1, same = 1;
+    for (int k = 0; k < sB; k++) { int cc = sqColor(pl[c * 16 + k]); if (col < 0) col = cc; else if (cc != col) same = 0; }
+    int pcI = sg * PAWN + 6, f0 = pl[pcI * 16] & 7, oneFile = f0 == 0 || f0 == 7;
+    for (int k = 1; k < sP && oneFile; k++) if ((pl[pcI * 16 + k] & 7) != f0) oneFile = 0;
+    if (same && oneFile) {
+      int qs = st == 0 ? 56 + f0 : f0, ks = b->king[wk];
+      if (sqColor(qs) != col && imax(iabs((ks & 7) - (qs & 7)), iabs((ks >> 3) - (qs >> 3))) <= 1) return 0;
+    }
+  }
+  if (sB == 1 && wB == 1 && !sN && !sR && !sQ && !wN && !wR && !wQ) {
+    int a = pl[(sg * BISHOP + 6) * 16], z = pl[(-sg * BISHOP + 6) * 16];
+    if (sqColor(a) != sqColor(z)) { int f = 16 + 8 * imax(0, sP - wP); return f > 64 ? 64 : f; }
+  }
+  return 64;
+}
+// Fade the score toward a draw as the 50-move counter grows, then apply endgame knowledge (same as web/engine.js).
 static int evaluate(Thread *th, const Board *b) {
+  int v = evaluate0(th, b);
+  int r = b->half > RULE50_FROM ? v * (RULE50_DIV - b->half) / RULE50_DIV : v;
+  if (b->phase <= 6 && r != 0 && ENDGAME_SCALE) r = r * endgameScale(b, r > 0 ? b->side : b->side ^ 1) / 64;
+  return r;
+}
+static int evaluate0(Thread *th, const Board *b) {
   if (nnH && b->acc) return nnEvaluate(b);
   int mg = b->mg, eg = b->eg, phase = b->phase;
   const i8 *pc = b->pcount, *pl = b->plist;

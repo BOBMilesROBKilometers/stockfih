@@ -536,8 +536,41 @@ var Stockfih = (function () {
   }
 
   function evaluate(b) {
-    if (NN) return NN_RES ? classicalEvaluate(b) + nnEvaluate(b) : nnEvaluate(b); // SFN3 nets correct the classical eval
-    return classicalEvaluate(b);
+    const v = NN ? (NN_RES ? classicalEvaluate(b) + nnEvaluate(b) : nnEvaluate(b)) : classicalEvaluate(b); // SFN3 nets correct the classical eval
+    // Fade the score toward a draw as the 50-move counter grows, so a winning side makes progress
+    // (pawn moves, captures) instead of shuffling. Same rule in wasm/engine.c.
+    let r = b.half > RULE50_FROM ? Math.trunc(v * (RULE50_DIV - b.half) / RULE50_DIV) : v;
+    if (b.phase <= 6 && r !== 0 && ENDGAME_SCALE) r = Math.trunc(r * endgameScale(b, r > 0 ? b.side : b.side ^ 1) / 64);
+    return r;
+  }
+  let RULE50_FROM = 0, RULE50_DIV = 200, ENDGAME_SCALE = 1;
+  // Endgame knowledge the net lacks (it scored a drawn bishop + wrong rook pawn ending as +4.7):
+  // returns how much of the score the stronger side `st` keeps, out of 64. Same rules in wasm/engine.c.
+  function endgameScale(b, st) {
+    const wk = st ^ 1, sg = st === 0 ? 1 : -1, pc = b.pcount, pl = b.plist;
+    const sP = pc[sg * PAWN + 6], wP = pc[-sg * PAWN + 6];
+    const sN = pc[sg * KNIGHT + 6], sB = pc[sg * BISHOP + 6], sR = pc[sg * ROOK + 6], sQ = pc[sg * QUEEN + 6];
+    const wN = pc[-sg * KNIGHT + 6], wB = pc[-sg * BISHOP + 6], wR = pc[-sg * ROOK + 6], wQ = pc[-sg * QUEEN + 6];
+    const sM = b.nonMat[st], wM = b.nonMat[wk];
+    // No pawns and at most a bishop up: KR v KB, KR v KN, KRB v KR, KB v K+pawns... are (nearly) drawn.
+    if (!sP && sM - wM <= MG_VALUE[BISHOP]) return sM < MG_VALUE[ROOK] ? 0 : wM <= MG_VALUE[BISHOP] ? 4 : 14;
+    // Bishop(s) + pawns all on one rook file, bishop can't cover the queening square, defending king there.
+    if (sP && sB && !sN && !sR && !sQ) {
+      const c = sg * BISHOP + 6; let col = -1, same = true;
+      for (let k = 0; k < sB; k++) { const q = pl[c * 16 + k], cc = ((q & 7) + (q >> 3)) & 1; if (col < 0) col = cc; else if (cc !== col) same = false; }
+      const pcI = sg * PAWN + 6, f0 = pl[pcI * 16] & 7; let oneFile = f0 === 0 || f0 === 7;
+      for (let k = 1; k < sP && oneFile; k++) if ((pl[pcI * 16 + k] & 7) !== f0) oneFile = false;
+      if (same && oneFile) {
+        const qs = st === 0 ? 56 + f0 : f0, ks = b.king[wk];
+        if ((((qs & 7) + (qs >> 3)) & 1) !== col && Math.max(Math.abs((ks & 7) - (qs & 7)), Math.abs((ks >> 3) - (qs >> 3))) <= 1) return 0;
+      }
+    }
+    // Opposite-coloured bishops and nothing else but pawns: hard to win even a pawn or two up.
+    if (sB === 1 && wB === 1 && !sN && !sR && !sQ && !wN && !wR && !wQ) {
+      const a = pl[(sg * BISHOP + 6) * 16], z = pl[(-sg * BISHOP + 6) * 16];
+      if ((((a & 7) + (a >> 3)) & 1) !== (((z & 7) + (z >> 3)) & 1)) return Math.min(64, 16 + 8 * Math.max(0, sP - wP));
+    }
+    return 64;
   }
   function classicalEvaluate(b) {
     let mg = b.mg, eg = b.eg, phase = b.phase;
