@@ -235,41 +235,6 @@ static int attacked(const Board *b, int s, int by) {
   }
   return 0;
 }
-// Squares a slider on s attacks along ray d (first blocker included).
-static inline u64 rayAtt(int s, int d, u64 occ) {
-  u64 r = RAY[s][d], x = r & occ;
-  if (!x) return r;
-  int t = (d == 0 || d == 1 || d == 4 || d == 5) ? __builtin_ctzll(x) : 63 - __builtin_clzll(x);
-  return r & ~RAY[t][d];
-}
-static inline u64 bishopAtt(int s, u64 occ) { return rayAtt(s, 4, occ) | rayAtt(s, 5, occ) | rayAtt(s, 6, occ) | rayAtt(s, 7, occ); }
-static inline u64 rookAtt(int s, u64 occ) { return rayAtt(s, 0, occ) | rayAtt(s, 1, occ) | rayAtt(s, 2, occ) | rayAtt(s, 3, occ); }
-// King danger: enemy knights/bishops/rooks/queens hitting the squares around a king (only while the
-// attacker still has a queen). Returns a middlegame penalty for the king's side.
-static int kingDanger(const Board *b, int us) {
-  int sg = us == 0 ? -1 : 1;  // sign of enemy pieces
-  if (!b->bb[sg * QUEEN + 6]) return 0;
-  int k = b->king[us]; u64 zone = KING_BB[k] | (1ull << k), occ = b->occ;
-  int n = 0, w = 0;
-  static const int WT[6] = {0, 0, 2, 2, 3, 5};
-  for (int p = KNIGHT; p <= QUEEN; p++) {
-    u64 x = b->bb[sg * p + 6];
-    while (x) {
-      int s = __builtin_ctzll(x); x &= x - 1;
-      u64 a;
-      if (p == KNIGHT) a = KNIGHT_BB[s] & zone;
-      else {
-        a = 0;  // empty-board rays first: most sliders cannot reach the king zone at all
-        if (p != ROOK && (BISHOP_BB[s] & zone)) a |= bishopAtt(s, occ) & zone;
-        if (p != BISHOP && (ROOK_BB[s] & zone)) a |= rookAtt(s, occ) & zone;
-      }
-      if (a) { n++; w += WT[p] * __builtin_popcountll(a); }
-    }
-  }
-  if (n < 2) return 0;
-  int pen = w * w;
-  return pen > 600 ? 600 : pen;
-}
 static inline int inCheck(const Board *b) { return attacked(b, b->king[b->side], b->side ^ 1); }
 
 static int gen(const Board *b, i32 *buf, int off, int capturesOnly) {
@@ -392,12 +357,7 @@ static void unmakeNull(Board *b) {
 // ---------------------------------------------------------------- evaluation
 #define PT_BITS 15
 #define PT_SIZE (1 << PT_BITS)
-typedef struct { u32 k0, k1; i16 mg, eg; u8 wf, bf, ok, pad; i16 ks[16]; } PawnEntry;  // ks: [colour*8 + king file]
-// King safety (middlegame only), same tables as web/engine.js: pawn shield and enemy pawn storm in front of
-// a king on its back rank. Index = distance of the pawn from that rank (0 = no pawn).
-static const int KS_SHIELD[8] = {-30, 0, -12, -22, -30, -30, -30, -30};
-static const int KS_STORM[8] = {0, 0, -30, -18, -8, 0, 0, 0};
-static const int KS_BLOCKED[8] = {0, 0, -12, -8, -4, 0, 0, 0};
+typedef struct { u32 k0, k1; i16 mg, eg; u8 wf, bf, ok, pad; } PawnEntry;
 
 typedef struct Thread Thread;
 static int pawnProbe(Thread *th, const Board *b);
@@ -423,9 +383,6 @@ static int evaluate(Thread *th, const Board *b) {
   PawnEntry *e = pawnTable(th) + pawnProbe(th, b);
   mg += e->mg; eg += e->eg;
   int wf = e->wf, bf = e->bf, all = wf | bf;
-  if (b->king[0] < 16) mg += e->ks[b->king[0] & 7];
-  if (b->king[1] >= 48) mg -= e->ks[8 + (b->king[1] & 7)];
-  mg += kingDanger(b, 1) - kingDanger(b, 0);
   for (int k = 0, c = ROOK + 6; k < pc[c]; k++) { int bit = 1 << (pl[c * 16 + k] & 7); if (!(all & bit)) mg += ROOK_OPEN_FILE; else if (!(wf & bit)) mg += ROOK_SEMI_OPEN_FILE; }
   for (int k = 0, c = -ROOK + 6; k < pc[c]; k++) { int bit = 1 << (pl[c * 16 + k] & 7); if (!(all & bit)) mg -= ROOK_OPEN_FILE; else if (!(bf & bit)) mg -= ROOK_SEMI_OPEN_FILE; }
   if (phase > MAX_PHASE) phase = MAX_PHASE;
@@ -465,21 +422,11 @@ static int pawnProbe(Thread *th, const Board *b) {
   int i = b->ph0 & (PT_SIZE - 1);
   PawnEntry *e = &th->pawns[i];
   if (e->ok && e->k0 == b->ph0 && e->k1 == b->ph1) return i;
-  i8 wCnt[8] = {0}, bCnt[8] = {0}, wMin[8], bMax[8], wMax[8], bMin[8];
-  for (int f = 0; f < 8; f++) { wMin[f] = 8; bMax[f] = -1; wMax[f] = -1; bMin[f] = 8; }
+  i8 wCnt[8] = {0}, bCnt[8] = {0}, wMin[8], bMax[8];
+  for (int f = 0; f < 8; f++) { wMin[f] = 8; bMax[f] = -1; }
   const i8 *pl = b->plist; int cw = PAWN + 6, cb = -PAWN + 6, nw = b->pcount[cw], nb = b->pcount[cb];
-  for (int k = 0; k < nw; k++) { int s = pl[cw * 16 + k], f = s & 7, r = s >> 3; wCnt[f]++; if (r < wMin[f]) wMin[f] = r; if (r > wMax[f]) wMax[f] = r; }
-  for (int k = 0; k < nb; k++) { int s = pl[cb * 16 + k], f = s & 7, r = s >> 3; bCnt[f]++; if (r > bMax[f]) bMax[f] = r; if (r < bMin[f]) bMin[f] = r; }
-  for (int kf = 0; kf < 8; kf++) {
-    int w = 0, bl = 0;
-    for (int f = imax(0, kf - 1); f <= imin(7, kf + 1); f++) {
-      int ws = wMin[f] & 7, bs = bMin[f] & 7;
-      w += KS_SHIELD[ws] + (bs && ws == bs - 1 ? KS_BLOCKED[bs] : KS_STORM[bs]);
-      int bsh = (7 - bMax[f]) & 7, wst = (7 - wMax[f]) & 7;
-      bl += KS_SHIELD[bsh] + (wst && bsh == wst - 1 ? KS_BLOCKED[wst] : KS_STORM[wst]);
-    }
-    e->ks[kf] = (i16)w; e->ks[8 + kf] = (i16)bl;
-  }
+  for (int k = 0; k < nw; k++) { int s = pl[cw * 16 + k], f = s & 7, r = s >> 3; wCnt[f]++; if (r < wMin[f]) wMin[f] = r; }
+  for (int k = 0; k < nb; k++) { int s = pl[cb * 16 + k], f = s & 7, r = s >> 3; bCnt[f]++; if (r > bMax[f]) bMax[f] = r; }
   int mg = 0, eg = 0, wf = 0, bf = 0;
   for (int f = 0; f < 8; f++) {
     if (wCnt[f]) wf |= 1 << f;
