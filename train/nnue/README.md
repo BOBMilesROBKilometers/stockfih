@@ -45,3 +45,8 @@ plus the newest self-play positions. 11M more quiet GM positions (unlabelled) ar
     cat pos/*.pos | shuf | awk -F'|' '{split($1,f," "); k=f[1]" "f[2]; if(!(k in s)){s[k]=1; print}}' > uniq.txt
     node quiet_filter.js ../../web/engine.js uniq.txt quiet.txt
     python label_static.py --in quiet.txt --out gm_static.txt --workers 4
+
+All grandmaster positions (Dec 2026): the other 11.2M quiet GM positions were labelled too, and a net trained on
+22.9M (5.7M round-2 + 17.2M GM) beat the 11.7M net by **+68 ± 25 Elo** (400 games, same gate) and replaced it.
+More data keeps helping: about +140 from the first 6M GM positions, +68 more from the next 11M.
+`build_gm_data.sh` now defaults to all 33 files and up to 17M positions.
