@@ -1,7 +1,14 @@
-"""Inline engine.js into template.html -> index.html (the page published as a claude.ai artifact)."""
+"""Inline engine.js and the WebAssembly core into template.html -> index.html (the page published as a claude.ai artifact).
+Run wasm/build.sh first so wasm/stockfih.wasm and wasm/stockfih-mt.wasm exist."""
+import base64
 from pathlib import Path
 here = Path(__file__).parent
+wasm = here.parent / "wasm"
 e = (here / "engine.js").read_text()
+glue = (wasm / "stockfih-wasm.js").read_text() + "\n" + (wasm / "smp.js").read_text()
 t = (here / "template.html").read_text()
-(here / "index.html").write_text(t.replace("/*ENGINE*/", e, 1).replace("/*ENGINE_TEXT*/", e, 1))
-print("wrote", here / "index.html")
+b64 = lambda f: base64.b64encode((wasm / f).read_bytes()).decode()
+out = (t.replace("/*ENGINE*/", e, 1).replace("/*ENGINE_TEXT*/", e, 1).replace("/*WASM_TEXT*/", glue, 1)
+       .replace("/*WASM_ST*/", b64("stockfih.wasm"), 1).replace("/*WASM_MT*/", b64("stockfih-mt.wasm"), 1))
+(here / "index.html").write_text(out)
+print("wrote", here / "index.html", len(out), "bytes")
