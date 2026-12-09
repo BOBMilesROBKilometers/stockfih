@@ -1,0 +1,77 @@
+# Self-play training for Stockfih's neural network, once a day (about 1.5 hours on GitHub's servers).
+# Each run: the current net plays itself, Stockfish labels the new positions, a new net is trained on the
+# newest 10M positions, and it plays 400 games against the current net. If it is clearly stronger, it is
+# committed to main as web/stockfih.nnue (the Lichess bot uses it on its next start). The training data
+# lives in the "nnue-data" release (data.txt.gz) and grows each run.
+# To pause: Actions > NNUE self-play > "..." > Disable workflow. To run now: "Run workflow".
+name: NNUE self-play
+
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+    inputs:
+      games:
+        description: "Self-play games per CPU core"
+        default: "6000"
+        required: true
+
+concurrency:
+  group: nnue-selfplay
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK: ${{ github.workspace }}/work
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Stockfish, PyTorch (CPU) and numpy
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q stockfish
+          pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: Download training data
+        run: |
+          mkdir -p "$WORK"
+          if gh release download nnue-data -p data.txt.gz -D "$WORK"; then gunzip "$WORK/data.txt.gz"
+          else
+            # first run: start from the 5.66M positions on the claude/nnue-data-bootstrap branch
+            git fetch -q --depth 1 origin claude/nnue-data-bootstrap
+            for f in data.txt.gz.part00 data.txt.gz.part01; do git show FETCH_HEAD:$f >> "$WORK/data.txt.gz"; done
+            gunzip "$WORK/data.txt.gz"
+          fi
+          wc -l "$WORK/data.txt" || true
+      - name: Self-play round
+        env:
+          GAMES: ${{ github.event.inputs.games || '6000' }}
+          STOCKFISH: /usr/games/stockfish
+        run: train/nnue/selfplay_round.sh
+      - name: Save training data
+        run: |
+          gh release view nnue-data >/dev/null 2>&1 || gh release create nnue-data --title "NNUE training data" --notes "Labelled positions for train/nnue (FEN|cp|result|-), updated by the NNUE self-play workflow." --latest=false
+          gzip -c "$WORK/data.txt" > "$WORK/data.txt.gz"
+          gh release upload nnue-data "$WORK/data.txt.gz" --clobber
+      - name: Ship the new net if it won
+        run: |
+          if [ ! -f "$WORK/ship" ]; then echo "New net was not clearly stronger: $(cat "$WORK/gate.txt")"; exit 0; fi
+          read ELO ERR < "$WORK/ship"
+          cp "$WORK/new.bin" web/stockfih.nnue
+          git config user.name "stockfih-selfplay"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/stockfih.nnue
+          git commit -m "NNUE self-play: new net (+$ELO +/- $ERR Elo vs previous, run ${{ github.run_id }})"
+          git pull --rebase -q origin main
+          git push origin HEAD:main
+          echo "Shipped: +$ELO +/- $ERR" >> "$GITHUB_STEP_SUMMARY"
