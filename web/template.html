@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Stockfih</title>
-<meta name="claude:search" content="A chessboard where you play a full game against Stockfih, a classical alpha-beta chess engine running in your browser. Pick white, black or random, set how long the engine thinks per move, and see its search depth, evaluation and expected line as it plays. Wooden tournament board with a move list, undo, flip and PGN copy, plus endgame practice positions where the engine plays perfectly from its endgame tables.">
+<meta name="claude:search" content="A chessboard where you play a full game against Stockfih, a classical alpha-beta chess engine compiled to WebAssembly and running in your browser. Pick white, black or random, set how long the engine thinks per move, and see its search depth, evaluation and expected line as it plays. Wooden tournament board with a move list, undo, flip and PGN copy, plus endgame practice positions where the engine plays perfectly from its endgame tables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -103,7 +103,7 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div class="card think">
       <h2>What Stockfih is thinking</h2>
-      <dl><dt>Evaluation</dt><dd id="iEval">–</dd><dt>Depth</dt><dd id="iDepth">–</dd><dt>Positions</dt><dd id="iNodes">–</dd><dt>Speed</dt><dd id="iNps">–</dd></dl>
+      <dl><dt>Evaluation</dt><dd id="iEval">–</dd><dt>Depth</dt><dd id="iDepth">–</dd><dt>Positions</dt><dd id="iNodes">–</dd><dt>Speed</dt><dd id="iNps">–</dd><dt>Engine</dt><dd id="iEngine">JavaScript</dd></dl>
       <div class="pv" id="iPv"></div>
       <p class="note" id="tbNote">Endgame tables: perfect play once 4 or fewer pieces are left. They download when the game gets down to 5 pieces.</p>
     </div>
@@ -111,7 +111,7 @@ button:disabled{opacity:.45;cursor:default}
       <h2>Scoresheet</h2>
       <div id="moves"><span class="empty">No moves yet. Make the first move, or pick Black and Stockfih opens.</span></div>
       <div class="row" style="margin:12px 0 0"><button id="pgnBtn">Copy PGN</button></div>
-      <p class="note">Same search and evaluation as the Python engine (PeSTO tables, PVS, null move, LMR), ported to JavaScript with piece lists, incremental evaluation and a pawn-structure cache so it searches several moves deeper.</p>
+      <p class="note">Same search and evaluation as the Python engine (PeSTO tables, PVS, null move, LMR), compiled to WebAssembly from C, and searched on several threads at once that share one hash table (Lazy SMP) when your browser allows it.</p>
     </div>
   </aside>
 </main>
@@ -122,6 +122,7 @@ button:disabled{opacity:.45;cursor:default}
 <script>/*TB*/</script>
 <script id="engsrc" type="text/plain">/*ENGINE_TEXT*/</script>
 <script id="tbsrc" type="text/plain">/*TB_TEXT*/</script>
+<script id="wasmsrc" type="text/plain">/*WASM_TEXT*/</script>
 <script>
 {
 const S = Stockfih;
@@ -132,21 +133,61 @@ let game = new S.Board(), human = 0, flipped = false, thinkMs = 3000, prefColor 
 let selected = -1, thinking = false, over = false, hintMove = 0, lastEval = null, searchId = 0;
 
 // ---- worker
-const workerSrc = $('engsrc').textContent + '\n' + $('tbsrc').textContent + `
-const searcher = new Stockfih.Searcher(20);
-searcher.tb = StockfihTB;
-onmessage = e => {
-  const d = e.data;
-  if (d.type === 'new') { searcher.newGame(); return; }
+// The engine worker runs the WebAssembly core: several threads sharing one hash table (Lazy SMP) when the
+// page may share memory between workers, else one WebAssembly thread, else the JavaScript engine.
+// Endgames the tables cover (5 pieces or fewer) go to the JavaScript search, which probes the tables.
+const WASM_ST = '/*WASM_ST*/', WASM_MT = '/*WASM_MT*/';
+const workerSrc = $('engsrc').textContent + '\n' + $('tbsrc').textContent + '\n' + $('wasmsrc').textContent + `
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const helperSrc = self.__helperSrc;
+let eng = null, label = 'JavaScript';
+const jsSearcher = new Stockfih.Searcher(20);
+jsSearcher.tb = StockfihTB;
+function tbCovers(b) {
+  let n = 0;
+  for (let s = 0; s < 64; s++) if (b.sq[s]) n++;
+  return n <= 5 && StockfihTB.reachable(b.sq).some(sig => StockfihTB.has(sig));
+}
+async function boot(threads) {
+  try {
+    if (threads > 1 && StockfihSMP.supported()) {
+      const url = URL.createObjectURL(new Blob([helperSrc], { type: 'text/javascript' }));
+      const pool = await StockfihSMP.create({ wasm: b64('${WASM_MT}'), threads, ttBits: 22, spawn: () => new Worker(url) });
+      eng = { newGame: () => pool.newGame(), search: (b, l, cb) => { pool.onInfo = cb; return pool.search(b, l); } };
+      label = 'WebAssembly, ' + threads + ' threads';
+      return;
+    }
+  } catch (e) { }
+  try {
+    const w = await StockfihWasm.create(b64('${WASM_ST}'), { ttBits: 22 });
+    eng = { newGame: () => w.newGame(), search: (b, l, cb) => { w.onInfo = cb; return w.search(b, l); } };
+    label = 'WebAssembly, 1 thread';
+  } catch (e) {
+    eng = { newGame() {}, search: (b, l, cb) => { jsSearcher.onInfo = cb; return jsSearcher.search(b, l); } };
+  }
+}
+async function handle(d) {
+  if (d.type === 'new') { eng.newGame(); jsSearcher.newGame(); return; }
   if (d.type === 'tb') { StockfihTB.load(d.sig, new Int8Array(d.buf)); return; }
   const b = new Stockfih.Board(d.startFen);
   for (const u of d.moves) { const m = b.legal().find(x => Stockfih.uci(x) === u); b.play(m); }
-  searcher.onInfo = info => postMessage({ type: 'info', id: d.id, info, side: b.side });
-  const r = searcher.search(b, { movetime: d.movetime });
-  postMessage({ type: 'done', id: d.id, move: Stockfih.uci(r.move), info: r.info, side: b.side, hint: d.hint });
+  const tb = tbCovers(b), used = tb ? 'JavaScript + endgame tables' : label;
+  const cb = info => postMessage({ type: 'info', id: d.id, info, side: b.side, engine: used });
+  const r = tb ? (jsSearcher.onInfo = cb, jsSearcher.search(b, { movetime: d.movetime })) : await eng.search(b, { movetime: d.movetime }, cb);
+  postMessage({ type: 'done', id: d.id, move: Stockfih.uci(r.move), info: r.info, side: b.side, hint: d.hint, engine: used });
+}
+let chain = null;
+onmessage = e => {
+  if (e.data.type === 'boot') { chain = boot(e.data.threads).then(() => postMessage({ type: 'engine', engine: label })); return; }
+  chain = chain.then(() => handle(e.data));
 };`;
+// Helper workers (Lazy SMP) get the WASM glue and the helper loop only.
+const helperSrc = $('wasmsrc').textContent + `
+const handle = StockfihSMP.helperMain(m => postMessage(m));
+onmessage = e => handle(e.data);`;
+const THREADS = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 1));
 let worker;
-try { worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }))); }
+try { worker = new Worker(URL.createObjectURL(new Blob(['self.__helperSrc = ' + JSON.stringify(helperSrc) + ';\n' + workerSrc], { type: 'text/javascript' }))); worker.postMessage({ type: 'boot', threads: THREADS }); }
 catch (e) { worker = null; }
 const ucis = () => game.moves.map(S.uci);
 // Fallback when workers are blocked: search on the main thread.
@@ -162,7 +203,8 @@ let START = INITIAL;
 const replayUcis = () => ucis();
 if (worker) worker.onmessage = e => onMsg(e.data);
 function onMsg(d) {
-  if (d.id !== searchId) return;
+  if (d.engine) $('iEngine').textContent = d.engine;
+  if (d.type === 'engine' || d.id !== searchId) return;
   if (d.type === 'info' || d.info) showInfo(d.info, d.side);
   if (d.type !== 'done') return;
   if (d.hint) { hintMove = game.legal().find(m => S.uci(m) === d.move) || 0; thinking = false; render(); setStatus(); return; }

@@ -1,10 +1,11 @@
 #!/bin/sh
 # The engine the Lichess bot plays with. lichess-bot starts this script and talks UCI to it.
 # To swap in a newer engine, change the last line (and restart the bot). Examples:
-#   exec node "$REPO/uci.js"                         # JS engine (default)
+#   STOCKFIH_ENGINE=wasm exec node "$REPO/uci.js"    # WebAssembly core, all CPU threads (default)
+#   exec node "$REPO/uci.js"                         # JS engine
 #   STOCKFIH_ENGINE="$REPO/web/engine_nnue.js" exec node "$REPO/uci.js"   # another JS build
 #   exec "$REPO/build/stockfih"                      # a native / WebAssembly-wrapped binary
 #   exec python3 "$REPO/stockfih.py"                 # the original Python engine (needs python-chess)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-exec node "$REPO/uci.js"
+STOCKFIH_ENGINE=wasm exec node "$REPO/uci.js"

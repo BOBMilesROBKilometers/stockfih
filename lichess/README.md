@@ -27,7 +27,8 @@ Settings (time controls, matchmaking, resign/draw rules) are in `config.template
 ## Swapping in a newer engine
 
 lichess-bot starts `lichess/engine`, a tiny script whose last line picks the engine. It defaults to
-`node uci.js`, which loads `web/engine.js`. To use a newer engine, either replace `web/engine.js`, or edit that
+`STOCKFIH_ENGINE=wasm node uci.js`: the WebAssembly core in `wasm/`, searching on every CPU core (UCI option
+`Threads`). Plain `node uci.js` uses the JavaScript engine in `web/engine.js` instead. To change it, edit that
 last line (examples are in the script), then restart the bot. Anything that speaks UCI works.
 
 ## Running on GitHub instead of a Mac
