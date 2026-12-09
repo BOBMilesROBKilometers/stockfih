@@ -27,3 +27,7 @@ WASM core at 100 ms/move. A 256-wide net on the same data was 91 Elo worse than 
 Self-play round 1 (Dec 2026): the shipped net played 24k fast games against itself (`gen_positions.js --net`),
 1.38M new quiet positions were labelled the same way, and a new net was trained on all 3.7M positions.
 It beat the previous net by +50 ± 33 Elo (260 games, WASM core, 100 ms/move) and replaced it.
+
+Self-play round 2: 12k normal games plus 24k games started from endgame positions (master positions with
+7-12 pieces), 1.98M new positions, retrained on all 5.7M. +36 ± 28 vs round 1 (300 games), +14 ± 22 from
+endgame starts (200 games).
