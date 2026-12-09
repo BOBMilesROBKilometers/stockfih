@@ -1,4 +1,4 @@
-# Temporary (run 2): downloads Stockfihbot's Lichess games and commits them to this branch for analysis.
+# Temporary (run 3): downloads Stockfihbot's Lichess games and commits them to this branch for analysis.
 name: Export bot games
 on:
   push:
@@ -16,13 +16,13 @@ jobs:
           mkdir -p analysis/lichess
           curl -sS -i "https://lichess.org/api/user/Stockfihbot" | head -20 || true
           curl -sS -H "Accept: application/x-chess-pgn" -A "stockfih-analysis" \
-            "https://lichess.org/api/games/user/Stockfihbot?clocks=true&opening=true" \
+            "https://lichess.org/api/games/user/Stockfihbot?clocks=true&opening=true&ongoing=true&finished=true" \
             -o analysis/lichess/stockfihbot_games.pgn -w "user export HTTP %{http_code}\n" || true
           head -c 300 analysis/lichess/stockfihbot_games.pgn; echo
           if ! grep -q '^\[Event ' analysis/lichess/stockfihbot_games.pgn; then
             curl -sS -X POST -H "Accept: application/x-chess-pgn" -A "stockfih-analysis" \
               --data "MWsEG4F5,C459Vlqx,xIPY9N6M,wRuRxUQ6,4IlxpZp1" \
-              "https://lichess.org/api/games/export/_ids?clocks=true&opening=true" \
+              "https://lichess.org/api/games/export/_ids?clocks=true&opening=true&ongoing=true&finished=true" \
               -o analysis/lichess/stockfihbot_games.pgn -w "ids export HTTP %{http_code}\n"
           fi
           grep -c '^\[Event ' analysis/lichess/stockfihbot_games.pgn
