@@ -1,0 +1,116 @@
+# lichess-bot settings for Stockfih. setup.sh copies this to lichess-bot/config.yml and fills in the paths.
+# The token is NOT stored here: start.sh reads it from ~/.stockfih-lichess-token (LICHESS_BOT_TOKEN).
+token: "set-by-start-script"
+url: "https://lichess.org/"
+
+engine:
+  dir: "__REPO__/lichess/"
+  name: "engine"
+  working_dir: "__REPO__"
+  protocol: "uci"
+  ponder: false                    # the JS engine cannot think on the opponent's time
+  polyglot:
+    enabled: __BOOK_ENABLED__      # opening book of master games, for variety in the first moves
+    book:
+      standard:
+        - "__BOT_HOME__/books/masters.bin"
+    min_weight: 1
+    selection: "weighted_random"
+    max_depth: 8
+    normalization: "none"
+  draw_or_resign:
+    resign_enabled: true
+    resign_score: -1000
+    resign_for_egtb_minus_two: true
+    resign_moves: 5
+    offer_draw_enabled: true
+    offer_draw_score: 0
+    offer_draw_for_egtb_zero: true
+    offer_draw_moves: 10
+    offer_draw_pieces: 10
+  online_moves:
+    max_out_of_book_moves: 10
+    max_retries: 2
+    chessdb_book:
+      enabled: false
+    lichess_cloud_analysis:
+      enabled: false
+    lichess_opening_explorer:
+      enabled: false
+    online_egtb:
+      enabled: false               # set true later to let Lichess tablebases play endgames (7 pieces or fewer)
+      min_time: 20
+      max_time: 10800
+      max_pieces: 7
+      source: "lichess"
+      move_quality: "best"
+  lichess_bot_tbs:
+    syzygy:
+      enabled: false
+    gaviota:
+      enabled: false
+  homemade_options:
+  uci_options:
+    Hash: 256
+    Move Overhead: 100
+  silence_stderr: false
+
+abort_time: 30
+fake_think_time: false
+rate_limiting_delay: 0
+move_overhead: 1000
+max_takebacks_accepted: 0
+quit_after_all_games_finish: true
+
+correspondence:
+  move_time: 60
+  checkin_period: 300
+  disconnect_time: 150
+  ponder: false
+
+challenge:
+  concurrency: 1                   # the engine uses one CPU core; raise to play several games at once
+  sort_by: "best"
+  preference: "none"
+  accept_bot: true
+  only_bot: false
+  max_increment: 20
+  min_increment: 0
+  max_base: 1800
+  min_base: 30
+  variants:
+    - standard
+  time_controls:
+    - bullet
+    - blitz
+    - rapid
+    - classical
+  modes:
+    - casual
+    - rated
+  bullet_requires_increment: false
+  max_simultaneous_games_per_user: 1
+
+greeting:
+  hello: "Hi! I'm {me}, a homemade engine. Good luck!"
+  goodbye: "Good game!"
+  hello_spectators: "Hi! I'm {me}, a homemade engine."
+  goodbye_spectators: "Thanks for watching!"
+
+matchmaking:
+  allow_matchmaking: true          # challenge other bots by itself when idle
+  allow_during_games: false
+  challenge_variant: "standard"
+  challenge_timeout: 1             # minutes idle before it looks for a new opponent
+  challenge_initial_time:
+    - 60
+    - 180
+    - 300
+  challenge_increment:
+    - 1
+    - 2
+    - 3
+  opponent_rating_difference: 300
+  rating_preference: "none"
+  challenge_mode: "rated"          # rated games, so the bot gets a real rating
+  challenge_filter: "coarse"       # stop re-challenging bots that declined

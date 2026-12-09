@@ -1,0 +1,31 @@
+# Stockfih on Lichess
+
+Runs Stockfih as a Lichess bot through [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot).
+When idle it challenges other bots to rated games (1+1 to 5+3) and accepts challenges, so it builds a real rating.
+
+## One-time setup
+
+1. Make a **new** Lichess account for the bot (a bot account can't be your normal one, and it must not have played any game).
+2. Logged in as the bot, open <https://lichess.org/account/oauth/token/create?scopes[]=bot:play&description=Stockfih>, click **Create**, and copy the token.
+3. In Terminal, from this repo:
+   ```sh
+   lichess/setup.sh          # needs Node.js and Python 3.11+
+   lichess/save-token.sh     # paste the token; it is saved to ~/.stockfih-lichess-token (only you can read it)
+   lichess/start.sh --upgrade   # turns the account into a BOT account (one time only), then starts playing
+   ```
+
+Optional: put a Polyglot book at `~/Documents/stockfih-bot/books/masters.bin` before `setup.sh` to vary the first moves.
+
+## Running
+
+- `lichess/start.sh` plays in the foreground (Ctrl-C stops after the current game). It keeps the Mac awake while it runs.
+- `lichess/autostart.sh on` runs it in the background, starts it at login and restarts it if it crashes. `off` stops it.
+- Log: `~/Documents/stockfih-bot/logs/bot.log`. Games: `https://lichess.org/@/<bot name>`.
+
+Settings (time controls, matchmaking, resign/draw rules) are in `config.template.yml`; run `setup.sh` again after changing it.
+
+## Swapping in a newer engine
+
+lichess-bot starts `lichess/engine`, a tiny script whose last line picks the engine. It defaults to
+`node uci.js`, which loads `web/engine.js`. To use a newer engine, either replace `web/engine.js`, or edit that
+last line (examples are in the script), then restart the bot. Anything that speaks UCI works.
