@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Stockfih</title>
-<meta name="claude:search" content="A chessboard where you play a full game against Stockfih, a classical alpha-beta chess engine compiled to WebAssembly and running in your browser. Pick white, black or random, set how long the engine thinks per move, and see its search depth, evaluation and expected line as it plays. Wooden tournament board with a move list, undo, flip and PGN copy, plus endgame practice positions where the engine plays perfectly from its endgame tables.">
+<meta name="claude:search" content="A chessboard where you play a full game against Stockfih, an alpha-beta chess engine with a small neural-network evaluation, compiled to WebAssembly and running in your browser. Pick white, black or random, set how long the engine thinks per move, and see its search depth, evaluation and expected line as it plays. Wooden tournament board with a move list, undo, flip and PGN copy, plus endgame practice positions where the engine plays perfectly from its endgame tables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -111,7 +111,7 @@ button:disabled{opacity:.45;cursor:default}
       <h2>Scoresheet</h2>
       <div id="moves"><span class="empty">No moves yet. Make the first move, or pick Black and Stockfih opens.</span></div>
       <div class="row" style="margin:12px 0 0"><button id="pgnBtn">Copy PGN</button></div>
-      <p class="note">Evaluates positions with a small neural network (NNUE) trained to copy Stockfish's judgement of 2.3 million positions, inside the same search as the Python engine (PVS, null move, LMR), compiled to WebAssembly from C, and searched on several threads at once that share one hash table (Lazy SMP) when your browser allows it.</p>
+      <p class="note">Evaluates positions with a small neural network (NNUE) trained to copy Stockfish's judgement of 3.7 million positions, many from its own games, inside the same search as the Python engine (PVS, null move, LMR), compiled to WebAssembly from C, and searched on several threads at once that share one hash table (Lazy SMP) when your browser allows it.</p>
     </div>
   </aside>
 </main>

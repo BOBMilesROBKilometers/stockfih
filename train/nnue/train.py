@@ -110,6 +110,7 @@ if __name__ == '__main__':
     ap.add_argument('--psqt', action='store_true', help='add a PeSTO-initialised piece-square path')
     ap.add_argument('--mirror', action='store_true', help='augment with left-right mirrored positions')
     ap.add_argument('--wd', type=float, default=0.0)
+    ap.add_argument('--init', help='start from this .pt state (fine-tune the previous net)')
     ap.add_argument('--residual', help='int32 file of the classical eval (side to move, cp) per data line; '
                     'the net then learns a correction on top of it (exported as an SFN3 net)')
     a = ap.parse_args()
@@ -132,6 +133,7 @@ if __name__ == '__main__':
         target = torch.cat([target[ti], target[ti], target[vi]]); base = torch.cat([base[ti], base[ti], base[vi]])
         nt = 2 * len(ti); ti = torch.arange(nt); vi = torch.arange(nt, nt + len(vi))
     net = Net(a.hidden, a.psqt)
+    if a.init: net.load_state_dict(torch.load(a.init))
     if a.residual:
         with torch.no_grad(): net.out.weight.mul_(0.01); net.out.bias.zero_()
     opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=a.wd)
