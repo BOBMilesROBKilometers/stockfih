@@ -17,6 +17,10 @@ const useWasm = /^wasm/i.test(process.env.STOCKFIH_ENGINE || '');
 const enginePath = path.resolve(useWasm || !process.env.STOCKFIH_ENGINE ? path.join(__dirname, 'web', 'engine.js') : process.env.STOCKFIH_ENGINE);
 const src = fs.readFileSync(enginePath, 'utf8');
 const S = new Function('module', src + '\nreturn Stockfih;')({});
+// Neural-network evaluation (web/stockfih.nnue, trained with train/nnue). STOCKFIH_NNUE=off uses the classical eval.
+const netFile = process.env.STOCKFIH_NNUE === 'off' ? null : path.resolve(process.env.STOCKFIH_NNUE || path.join(__dirname, 'web', 'stockfih.nnue'));
+const NET = netFile && fs.existsSync(netFile) ? new Uint8Array(fs.readFileSync(netFile)) : null;
+if (NET && S.loadNet) S.loadNet(NET);
 
 // ---- endgame tables (loaded lazily, once the game is down to 5 pieces)
 const zlib = require('zlib');
@@ -71,10 +75,12 @@ async function newWasm() {
   if (opts.threads > 1) {
     const { Worker } = require('worker_threads');
     const pool = await require('./wasm/smp.js').create({ wasm: fs.readFileSync(path.join(dir, 'stockfih-mt.wasm')), threads: opts.threads, ttBits, spawn: () => new Worker(path.join(dir, 'smp-worker.js')) });
+    if (NET) pool.loadNet(NET);
     pool.onInfo = sendInfo;
     wasm = pool;
   } else {
     const e = await require('./wasm/stockfih-wasm.js').create(fs.readFileSync(path.join(dir, 'stockfih.wasm')), { ttBits });
+    if (NET) e.loadNet(NET);
     e.onInfo = sendInfo;
     wasm = { newGame: () => e.newGame(), search: async (b, l) => e.search(b, l), terminate() {} };
   }
