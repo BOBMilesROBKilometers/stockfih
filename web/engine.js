@@ -89,12 +89,126 @@ var Stockfih = (function () {
   const wCnt = new Int8Array(8), bCnt = new Int8Array(8), wMin = new Int8Array(8), bMax = new Int8Array(8);
 
 
+  // ---------------------------------------------------------------- NNUE
+  // Optional neural-network evaluation (768 -> H x2 -> 1, SCReLU), trained on Stockfish-labelled positions
+  // (train/nnue). Feature index for a perspective: (ownership * 6 + pieceType - 1) * 64 + square, where
+  // ownership is 0 for that side's own pieces and the square is flipped vertically for Black.
+  // Weights and accumulators live in one int16 heap; when WebAssembly SIMD is available the hot loops run
+  // in a tiny wasm module (web/nnue_simd/nnue.c), otherwise in plain JS with identical results.
+  let NN_MUL = 128; // output scale in 1/128ths (search margins were tuned on the classical eval's scale)
+  const NN_QA = 255, NN_QB = 64, NN_SCALE = 400, NN_STACK = 300, NN_RESERVED = 1 << 17; // int16 units kept for wasm statics
+  const NN_WASM_B64 = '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';
+  let NN = false, NN_RES = false, NN_H = 0, NN_HA = 0, NN_PSQT = false, NN_B2 = 0, NN_ID = 0, W1o = 0, B1o = 0, W2o = 0, nnTop = 0, nnScratch = 0;
+  let HEAP = new Int16Array(0), WX = null, WMEM = null;
+  try {
+    if (typeof WebAssembly === 'object' && NN_WASM_B64.length > 100) {
+      const bin = typeof atob === 'function' ? atob(NN_WASM_B64) : Buffer.from(NN_WASM_B64, 'base64').toString('binary');
+      const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      WMEM = new WebAssembly.Memory({ initial: 64 });
+      WX = new WebAssembly.Instance(new WebAssembly.Module(u), { env: { memory: WMEM } }).exports;
+    }
+  } catch (e) { WX = null; WMEM = null; }
+  function nnHeap(units) { // make sure the heap holds `units` int16 values
+    if (HEAP.length >= units) return;
+    if (WMEM) { const need = Math.ceil((units * 2 - WMEM.buffer.byteLength) / 65536); if (need > 0) WMEM.grow(need); HEAP = new Int16Array(WMEM.buffer); }
+    else { const h = new Int16Array(Math.max(units, HEAP.length * 2)); h.set(HEAP); HEAP = h; }
+  }
+  function nnAlloc(units) { const o = nnTop; nnTop += units; nnHeap(nnTop); return o; }
+  function loadNet(bytes) {
+    if (typeof bytes === 'string') {
+      const bin = typeof atob === 'function' ? atob(bytes) : Buffer.from(bytes, 'base64').toString('binary');
+      const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); bytes = u;
+    }
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const mg0 = dv.getUint32(0, true);
+    if (mg0 !== 0x314e4653 && mg0 !== 0x324e4653 && mg0 !== 0x334e4653) throw new Error('not a Stockfih net');
+    const magic = dv.getUint32(0, true), H = dv.getUint32(4, true), HA = magic === 0x324e4653 ? H + 8 : H;
+    if (H % 8) throw new Error('hidden size must be a multiple of 8');
+    nnTop = WMEM ? NN_RESERVED : 0;
+    W1o = nnAlloc(768 * HA); B1o = nnAlloc(HA); W2o = nnAlloc(2 * H); nnScratch = nnAlloc(2 * HA);
+    let o = 8;
+    for (let i = 0; i < 768 * HA; i++, o += 2) HEAP[W1o + i] = dv.getInt16(o, true);
+    for (let i = 0; i < HA; i++, o += 2) HEAP[B1o + i] = dv.getInt16(o, true);
+    for (let i = 0; i < 2 * H; i++, o += 2) HEAP[W2o + i] = dv.getInt16(o, true);
+    NN_B2 = dv.getInt32(o, true); NN_H = H; NN_HA = HA; NN_PSQT = HA > H; NN_RES = magic === 0x334e4653; NN = true; NN_ID++;
+    if (WX) WX.set_h(HA, H);
+  }
+  function setNetScale(x) { NN_MUL = Math.round(x * 128); }
+  function useNet(on) { NN = !!on && NN_HA > 0; }
+  // Feature rows (offsets relative to W1) of piece p on square s, for White's and Black's perspective.
+  const nnRowW = (p, s) => (((p > 0 ? 0 : 6) + (p > 0 ? p : -p) - 1) * 64 + s) * NN_HA;
+  const nnRowB = (p, s) => (((p > 0 ? 6 : 0) + (p > 0 ? p : -p) - 1) * 64 + (s ^ 56)) * NN_HA;
+  // Accumulator pair (White half, Black half) for the pieces on sq, written at heap offset d.
+  function nnFresh(d, sq) {
+    const H = NN_HA;
+    HEAP.copyWithin(d, B1o, B1o + H); HEAP.copyWithin(d + H, B1o, B1o + H);
+    for (let s = 0; s < 64; s++) {
+      const p = sq[s]; if (!p) continue;
+      const w = W1o + nnRowW(p, s), b = W1o + nnRowB(p, s);
+      if (WX) WX.addrow(2 * d, 2 * w, 2 * b);
+      else for (let j = 0; j < H; j++) { HEAP[d + j] += HEAP[w + j]; HEAP[d + H + j] += HEAP[b + j]; }
+    }
+  }
+  // Accumulators are updated lazily: make() only records which feature rows were added and removed
+  // (dirty pieces); the accumulator for ply i is built from ply i-1 in one fused pass when the position
+  // is actually evaluated. Nodes that are never evaluated cost nothing.
+  function nnUpdate(b, i) {
+    const H = NN_HA, A = b.dA, R = b.dR, o = i * 8, na = b.dAdd[i], ns = b.dSub[i];
+    const dst = b.accBase + i * 2 * H, src = dst - 2 * H;
+    if (WX) {
+      const w = 2 * W1o;
+      if (na === 1 && ns === 1) WX.u11(2 * dst, 2 * src, w + 2 * A[o], w + 2 * A[o + 1], w + 2 * R[o], w + 2 * R[o + 1]);
+      else if (na === 1 && ns === 2) WX.u12(2 * dst, 2 * src, w + 2 * A[o], w + 2 * A[o + 1], w + 2 * R[o], w + 2 * R[o + 1], w + 2 * R[o + 2], w + 2 * R[o + 3]);
+      else {
+        WX.copy2(2 * dst, 2 * src);
+        for (let k = 0; k < na; k++) WX.addrow(2 * dst, w + 2 * A[o + 2 * k], w + 2 * A[o + 2 * k + 1]);
+        for (let k = 0; k < ns; k++) WX.subrow(2 * dst, w + 2 * R[o + 2 * k], w + 2 * R[o + 2 * k + 1]);
+      }
+    } else {
+      const W = HEAP, acc = HEAP;
+      if (na === 1 && ns === 1) {
+        const aw = W1o + A[o], ab = W1o + A[o + 1], rw = W1o + R[o], rb = W1o + R[o + 1];
+        for (let j = 0; j < H; j++) { acc[dst + j] = acc[src + j] + W[aw + j] - W[rw + j]; acc[dst + H + j] = acc[src + H + j] + W[ab + j] - W[rb + j]; }
+      } else {
+        acc.copyWithin(dst, src, dst);
+        for (let k = 0; k < na; k++) { const w = W1o + A[o + 2 * k], bl = W1o + A[o + 2 * k + 1]; for (let j = 0; j < H; j++) { acc[dst + j] += W[w + j]; acc[dst + H + j] += W[bl + j]; } }
+        for (let k = 0; k < ns; k++) { const w = W1o + R[o + 2 * k], bl = W1o + R[o + 2 * k + 1]; for (let j = 0; j < H; j++) { acc[dst + j] -= W[w + j]; acc[dst + H + j] -= W[bl + j]; } }
+      }
+    }
+    b.accOk[i] = 1;
+  }
+  function nnOutput(us, them) {
+    let sum;
+    if (WX) sum = WX.out(2 * us, 2 * them, 2 * W2o);
+    else {
+      const H = NN_H, X = HEAP; let s1 = 0, s2 = 0;
+      for (let j = 0; j < H; j++) {
+        let v = X[us + j]; v = v < 0 ? 0 : v > NN_QA ? NN_QA : v; s1 += v * v * X[W2o + j];
+        let w = X[them + j]; w = w < 0 ? 0 : w > NN_QA ? NN_QA : w; s2 += w * w * X[W2o + H + j];
+      }
+      sum = s1 + s2;
+    }
+    let out = Math.trunc((sum / NN_QA + NN_B2) * NN_SCALE / (NN_QA * NN_QB));
+    if (NN_PSQT) out += (HEAP[us + NN_H] - HEAP[them + NN_H]) >> 2; // piece-square lane, quarter-cp
+    out = (out * NN_MUL) >> 7;
+    return out > 20000 ? 20000 : out < -20000 ? -20000 : out;
+  }
+  function nnEvaluate(b) {
+    let base;
+    if (b.nnOn) {
+      if (!b.accOk[b.sp]) { let i = b.sp; while (!b.accOk[i]) i--; while (i < b.sp) nnUpdate(b, ++i); }
+      base = b.accBase + b.sp * 2 * NN_HA;
+    } else { nnFresh(nnScratch, b.sq); base = nnScratch; }
+    return b.side ? nnOutput(base + NN_HA, base) : nnOutput(base, base + NN_HA);
+  }
+
   // ---------------------------------------------------------------- board
   // Piece lists (code = piece + 6), incremental material/PST and a separate pawn hash keep
   // move generation and evaluation from scanning all 64 squares.
   const UNDO = 2048;
   class Board {
-    constructor(fen) { this.load(fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); }
+    // nn: keep incremental NNUE accumulators (used for the search's own board).
+    constructor(fen, nn) { this.nnWant = !!nn; this.load(fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); }
     load(fen) {
       const parts = fen.trim().split(/\s+/);
       const init = new Int8Array(64);
@@ -115,7 +229,16 @@ var Stockfih = (function () {
       this.mg = 0; this.eg = 0; this.phase = 0; this.nonMat = [0, 0];
       this.h0 = 0; this.h1 = 0; this.ph0 = 0; this.ph1 = 0;
       this.king = [0, 0];
+      this.nnOn = false; this.sp = 0;
       for (let s = 0; s < 64; s++) if (init[s]) this.add(init[s], s);
+      if (NN && this.nnWant) {
+        if (this.accNet !== NN_ID) {
+          this.accNet = NN_ID; this.accBase = nnAlloc(NN_STACK * 2 * NN_HA); this.accOk = new Uint8Array(NN_STACK);
+          this.dAdd = new Uint8Array(NN_STACK); this.dSub = new Uint8Array(NN_STACK);
+          this.dA = new Int32Array(NN_STACK * 8); this.dR = new Int32Array(NN_STACK * 8);
+        }
+        this.accOk.fill(0); nnFresh(this.accBase, this.sq); this.accOk[0] = 1; this.nnOn = true;
+      }
       this.ph0 >>>= 0; this.ph1 >>>= 0;
       let a = this.h0 ^ ZC[0][this.castle], b = this.h1 ^ ZC[1][this.castle];
       if (this.ep >= 0) { a ^= ZE[0][FILE(this.ep)]; b ^= ZE[1][FILE(this.ep)]; }
@@ -129,6 +252,7 @@ var Stockfih = (function () {
     }
     add(p, s) {
       const c = p + 6;
+      if (this.nnOn) { const i = this.sp, k = this.dAdd[i]++, o = i * 8 + 2 * k; this.dA[o] = nnRowW(p, s); this.dA[o + 1] = nnRowB(p, s); }
       this.plist[c * 16 + this.pcount[c]] = s; this.pidx[s] = this.pcount[c]++; this.sq[s] = p;
       const z = c * 64 + s; this.h0 ^= ZP[0][z]; this.h1 ^= ZP[1][z];
       if (p > 0) { this.mg += MG[0][p][s]; this.eg += EG[0][p][s]; this.phase += PHASE_INC[p]; if (p === PAWN) { this.ph0 ^= ZP[0][z]; this.ph1 ^= ZP[1][z]; } else if (p !== KING) this.nonMat[0] += MG_VALUE[p]; else this.king[0] = s; }
@@ -136,6 +260,7 @@ var Stockfih = (function () {
     }
     remove(s) {
       const p = this.sq[s], c = p + 6, last = this.plist[c * 16 + --this.pcount[c]];
+      if (this.nnOn) { const i = this.sp, k = this.dSub[i]++, o = i * 8 + 2 * k; this.dR[o] = nnRowW(p, s); this.dR[o + 1] = nnRowB(p, s); }
       this.plist[c * 16 + this.pidx[s]] = last; this.pidx[last] = this.pidx[s]; this.sq[s] = 0;
       const z = c * 64 + s; this.h0 ^= ZP[0][z]; this.h1 ^= ZP[1][z];
       if (p > 0) { this.mg -= MG[0][p][s]; this.eg -= EG[0][p][s]; this.phase -= PHASE_INC[p]; if (p === PAWN) { this.ph0 ^= ZP[0][z]; this.ph1 ^= ZP[1][z]; } else if (p !== KING) this.nonMat[0] -= MG_VALUE[p]; }
@@ -143,6 +268,10 @@ var Stockfih = (function () {
     }
     shift(f, t) {
       const p = this.sq[f], c = p + 6;
+      if (this.nnOn) {
+        const i = this.sp, ka = this.dAdd[i]++, ks = this.dSub[i]++, oa = i * 8 + 2 * ka, os = i * 8 + 2 * ks;
+        this.dA[oa] = nnRowW(p, t); this.dA[oa + 1] = nnRowB(p, t); this.dR[os] = nnRowW(p, f); this.dR[os + 1] = nnRowB(p, f);
+      }
       this.plist[c * 16 + this.pidx[f]] = t; this.pidx[t] = this.pidx[f]; this.sq[t] = p; this.sq[f] = 0;
       const zf = c * 64 + f, zt = c * 64 + t;
       const x0 = ZP[0][zf] ^ ZP[0][zt], x1 = ZP[1][zf] ^ ZP[1][zt];
@@ -268,6 +397,7 @@ var Stockfih = (function () {
       let capSq = t;
       if (fl & FLAG_EP) capSq = t - 8 * sg;
       const cap = sq[capSq], i = this.sp++;
+      if (this.nnOn) { this.accOk[i + 1] = 0; this.dAdd[i + 1] = 0; this.dSub[i + 1] = 0; }
       this.uMove[i] = m; this.uCap[i] = cap; this.uCastle[i] = this.castle; this.uEp[i] = this.ep; this.uHalf[i] = this.half;
       this.uH0[i] = this.h0; this.uH1[i] = this.h1; this.uP0[i] = this.ph0; this.uP1[i] = this.ph1;
       let a = this.h0 ^ ZC[0][this.castle] ^ ZS[0], b = this.h1 ^ ZC[1][this.castle] ^ ZS[1];
@@ -288,7 +418,8 @@ var Stockfih = (function () {
       return true;
     }
     unmake() {
-      const i = --this.sp, m = this.uMove[i], cap = this.uCap[i];
+      const i = --this.sp, m = this.uMove[i], cap = this.uCap[i], nn = this.nnOn;
+      this.nnOn = false;
       this.side ^= 1;
       const us = this.side, sg = us ? -1 : 1, f = m & 63, t = (m >> 6) & 63, fl = (m >> 15) & 7;
       if (us) this.full--;
@@ -297,9 +428,11 @@ var Stockfih = (function () {
       if (cap) this.add(cap, fl & FLAG_EP ? t - 8 * sg : t);
       this.castle = this.uCastle[i]; this.ep = this.uEp[i]; this.half = this.uHalf[i];
       this.h0 = this.uH0[i]; this.h1 = this.uH1[i]; this.ph0 = this.uP0[i]; this.ph1 = this.uP1[i];
+      this.nnOn = nn;
     }
     makeNull() {
       const i = this.sp++;
+      if (this.nnOn) { this.accOk[i + 1] = 0; this.dAdd[i + 1] = 0; this.dSub[i + 1] = 0; }
       this.uMove[i] = 0; this.uCastle[i] = this.castle; this.uEp[i] = this.ep; this.uHalf[i] = this.half; this.uH0[i] = this.h0; this.uH1[i] = this.h1;
       let a = this.h0 ^ ZS[0], b = this.h1 ^ ZS[1];
       if (this.ep >= 0) { a ^= ZE[0][this.ep & 7]; b ^= ZE[1][this.ep & 7]; }
@@ -403,6 +536,10 @@ var Stockfih = (function () {
   }
 
   function evaluate(b) {
+    if (NN) return NN_RES ? classicalEvaluate(b) + nnEvaluate(b) : nnEvaluate(b); // SFN3 nets correct the classical eval
+    return classicalEvaluate(b);
+  }
+  function classicalEvaluate(b) {
     let mg = b.mg, eg = b.eg, phase = b.phase;
     const pc = b.pcount, pl = b.plist;
     if (pc[BISHOP + 6] >= 2) { mg += BISHOP_PAIR_MG; eg += BISHOP_PAIR_EG; }
@@ -497,7 +634,8 @@ var Stockfih = (function () {
     // movetime the hard cap; the soft target grows when the best move changes or the score drops and
     // shrinks when the best move stays the same (see timeFactor).
     search(board, limits) {
-      const b = new Board(board.fen());
+      if (!this.board) this.board = new Board(null, true);
+      const b = this.board; b.load(board.fen());
       this.stopFlag = false; this.nodes = 0; this.seldepth = 0; this.start = Date.now();
       const mt = limits.movetime ? Math.max(1, limits.movetime - 20) : 0;
       this.softDeadline = mt ? this.start + mt : 0; this.hardDeadline = mt ? this.start + mt : 0;
@@ -797,6 +935,6 @@ var Stockfih = (function () {
     }
   }
 
-  return { Board, Searcher, evaluate, getParams, setParams, getSearchParams, setSearchParams, uci, sqName, mFrom, mTo, mPromo, mFlag, mkMove, MATE, MATE_BOUND };
+  return { Board, Searcher, evaluate, classicalEvaluate, loadNet, useNet, setNetScale, netLoaded: () => NN, getParams, setParams, getSearchParams, setSearchParams, uci, sqName, mFrom, mTo, mPromo, mFlag, mkMove, MATE, MATE_BOUND };
 })();
 if (typeof module !== 'undefined') module.exports = Stockfih;

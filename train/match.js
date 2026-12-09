@@ -2,14 +2,16 @@
 // Engine-vs-engine match for the JS engine (two versions of engine.js and/or two weight sets).
 //   node train/match.js --a web/engine.js --pa new.json --b old_engine.js --pb old.json \
 //        --openings 8moves.epd --games 400 --movetime 50 --concurrency 4 [--nodes N] [--sa search.json --sb ...]
+//        [--na net.bin --nb other.bin]  (NNUE weights for A / B)
 // Every opening is played twice with colours swapped. Prints W/D/L for A and the Elo difference.
 const fs = require('fs');
 const path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 
-function loadEngine(file, params, searchParams) {
+function loadEngine(file, params, searchParams, net) {
   const src = fs.readFileSync(path.resolve(file), 'utf8');
   const S = new Function('module', src + '\nreturn Stockfih;')({});
+  if (net) S.loadNet(new Uint8Array(fs.readFileSync(net)));
   if (params) S.setParams(JSON.parse(fs.readFileSync(params, 'utf8')));
   if (searchParams) S.setSearchParams(JSON.parse(fs.readFileSync(searchParams, 'utf8')));
   return S;
@@ -60,7 +62,8 @@ if (isMainThread) {
   }
 } else {
   const a = workerData;
-  const A = loadEngine(a.a, a.pa, a.sa), B = loadEngine(a.b, a.pb, a.sb);
+  const A = loadEngine(a.a, a.pa, a.sa, a.na), B = loadEngine(a.b, a.pb, a.sb, a.nb);
+  if (a.nsa) A.setNetScale(+a.nsa); if (a.nsb) B.setNetScale(+a.nsb);
   const sa = new A.Searcher(18), sb = new B.Searcher(18);
   const limits = a.nodes ? { nodes: +a.nodes } : { movetime: +(a.movetime || 50) };
   parentPort.on('message', ({ i, fen, aWhite }) => {

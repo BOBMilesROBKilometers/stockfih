@@ -111,7 +111,7 @@ button:disabled{opacity:.45;cursor:default}
       <h2>Scoresheet</h2>
       <div id="moves"><span class="empty">No moves yet. Make the first move, or pick Black and Stockfih opens.</span></div>
       <div class="row" style="margin:12px 0 0"><button id="pgnBtn">Copy PGN</button></div>
-      <p class="note">Same search and evaluation as the Python engine (PeSTO tables, PVS, null move, LMR), compiled to WebAssembly from C, and searched on several threads at once that share one hash table (Lazy SMP) when your browser allows it.</p>
+      <p class="note">Evaluates positions with a small neural network (NNUE) trained to copy Stockfish's judgement of 2.3 million positions, inside the same search as the Python engine (PVS, null move, LMR), compiled to WebAssembly from C, and searched on several threads at once that share one hash table (Lazy SMP) when your browser allows it.</p>
     </div>
   </aside>
 </main>
@@ -138,11 +138,13 @@ let selected = -1, thinking = false, over = false, hintMove = 0, lastEval = null
 // The engine worker runs the WebAssembly core: several threads sharing one hash table (Lazy SMP) when the
 // page may share memory between workers, else one WebAssembly thread, else the JavaScript engine.
 // Endgames the tables cover (5 pieces or fewer) go to the JavaScript search, which probes the tables.
-const WASM_ST = '/*WASM_ST*/', WASM_MT = '/*WASM_MT*/';
+const WASM_ST = '/*WASM_ST*/', WASM_MT = '/*WASM_MT*/', NNUE = '/*NNUE*/';
 const workerSrc = $('engsrc').textContent + '\n' + $('tbsrc').textContent + '\n' + $('wasmsrc').textContent + `
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const helperSrc = self.__helperSrc;
 let eng = null, label = 'JavaScript';
+const NNUE = '${NNUE}';
+if (NNUE.length > 100) Stockfih.loadNet(NNUE); // neural-network evaluation (web/stockfih.nnue)
 const jsSearcher = new Stockfih.Searcher(20);
 jsSearcher.tb = StockfihTB;
 function tbCovers(b) {
@@ -155,6 +157,7 @@ async function boot(threads) {
     if (threads > 1 && StockfihSMP.supported()) {
       const url = URL.createObjectURL(new Blob([helperSrc], { type: 'text/javascript' }));
       const pool = await StockfihSMP.create({ wasm: b64('${WASM_MT}'), threads, ttBits: 22, spawn: () => new Worker(url) });
+      if (NNUE.length > 100) pool.loadNet(b64(NNUE));
       eng = { newGame: () => pool.newGame(), search: (b, l, cb) => { pool.onInfo = cb; return pool.search(b, l); } };
       label = 'WebAssembly, ' + threads + ' threads';
       return;
@@ -162,6 +165,7 @@ async function boot(threads) {
   } catch (e) { }
   try {
     const w = await StockfihWasm.create(b64('${WASM_ST}'), { ttBits: 22 });
+    if (NNUE.length > 100) w.loadNet(b64(NNUE));
     eng = { newGame: () => w.newGame(), search: (b, l, cb) => { w.onInfo = cb; return w.search(b, l); } };
     label = 'WebAssembly, 1 thread';
   } catch (e) {
