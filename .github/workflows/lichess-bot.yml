@@ -1,9 +1,13 @@
 # Runs the Stockfih Lichess bot on GitHub's servers for a few hours.
 # Needs a repo secret LICHESS_BOT_TOKEN (Settings > Secrets and variables > Actions).
-# Start it from the Actions tab: "Lichess bot" > "Run workflow".
+# Runs by itself every 6 hours; you can also start it from the Actions tab: "Lichess bot" > "Run workflow".
 name: Lichess bot
 
 on:
+  # Plays on its own: a 5.5-hour session starting every 6 hours (times in UTC; GitHub may start a few minutes late).
+  # To pause it, open Actions > Lichess bot > "..." > Disable workflow.
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       hours:
@@ -57,7 +61,7 @@ jobs:
         env:
           STOCKFIH_BOT_HOME: ${{ runner.temp }}/bot
           LICHESS_BOT_TOKEN: ${{ secrets.LICHESS_BOT_TOKEN }}
-          HOURS: ${{ inputs.hours }}
+          HOURS: ${{ inputs.hours || '5.5' }}   # scheduled runs have no input
         run: |
           [ -n "$LICHESS_BOT_TOKEN" ] || { echo "Add the LICHESS_BOT_TOKEN secret first."; exit 1; }
           MIN=$(python3 -c "import os; print(int(min(max(float(os.environ['HOURS']), 0.1), 5.5) * 60))")
