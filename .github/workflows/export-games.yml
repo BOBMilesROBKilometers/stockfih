@@ -1,0 +1,27 @@
+# Temporary: downloads Stockfihbot's Lichess games and commits them to this branch for analysis.
+name: Export bot games
+on:
+  push:
+    branches: [claude/project-thread-irmd64]
+    paths: [.github/workflows/export-games.yml]
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download games
+        run: |
+          mkdir -p analysis/lichess
+          curl -sSf -H "Accept: application/x-chess-pgn" \
+            "https://lichess.org/api/games/user/Stockfihbot?clocks=true&opening=true&moves=true&tags=true" \
+            -o analysis/lichess/stockfihbot_games.pgn
+          grep -c '^\[Event ' analysis/lichess/stockfihbot_games.pgn || true
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/lichess/stockfihbot_games.pgn
+          git commit -m "Add Stockfihbot Lichess games [skip ci]" || exit 0
+          git push
