@@ -434,6 +434,7 @@ var Stockfih = (function () {
       this.quiets = new Int32Array((MAX_PLY + 2) * MB);
       this.keyStack = new Uint32Array(2 * (UNDO + MAX_PLY + 8)); this.ks = 0;
       this.onInfo = null;
+      this.tb = null; // optional endgame tablebase: { probe(sq, side) -> stored value or null } (tablebase.js)
     }
     newGame() { this.ttLock.fill(0); this.ttKey.fill(0); this.history[0].fill(0); this.history[1].fill(0); }
     ttGet(b) { const i = b.h0 & (this.ttSize - 1); return (this.ttKey[i] === b.h0 && this.ttLock[i] === b.h1 && (b.h0 | b.h1)) ? i : -1; }
@@ -461,6 +462,8 @@ var Stockfih = (function () {
       for (let i = Math.max(0, n - 1 - board.half); i < n - 1; i++) { const [x, y] = hs[i].split(':'); this.keyStack[this.ks++] = +x; this.keyStack[this.ks++] = +y; }
       const legal = b.legal();
       if (!legal.length) return { move: 0, score: 0 };
+      const tbr = this.tbRoot(b, legal);
+      if (tbr) return tbr;
       let bestMove = legal[0], bestScore = 0, lastInfo = null;
       if (legal.length === 1 && !limits.depth) maxDepth = 1;
       const ks0 = this.ks;
@@ -490,6 +493,29 @@ var Stockfih = (function () {
         if (this.softDeadline && Date.now() > this.start + (this.softDeadline - this.start) * 0.6) break;
       }
       return { move: bestMove, score: bestScore, info: lastInfo };
+    }
+    // Tablebase value of b as a search score (mate distances from ply), or null if not covered.
+    tbScore(b, ply) {
+      if (b.ep >= 0 || b.castle) return null;
+      const v = this.tb.probe(b.sq, b.side);
+      if (v === null || v === -128) return null;
+      return v > 0 ? MATE - ply - (v - 1) : v < 0 ? -(MATE - ply - (-v - 1)) : 0;
+    }
+    // At a root covered by the tablebase, play the best move straight from the tables.
+    tbRoot(b, legal) {
+      if (!this.tb || this.tbScore(b, 0) === null) return null;
+      let best = -INF, bestMove = 0;
+      for (const m of legal) {
+        b.make(m);
+        const s = this.tbScore(b, 1);
+        b.unmake();
+        if (s === null) return null;
+        if (-s > best) { best = -s; bestMove = m; }
+      }
+      this.tbHits = (this.tbHits || 0) + 1;
+      const info = { depth: 1, seldepth: 1, score: best, nodes: legal.length, time: Date.now() - this.start, nps: 0, pv: [uci(bestMove)], tb: true };
+      if (this.onInfo) this.onInfo(info);
+      return { move: bestMove, score: best, info };
     }
     report(b, depth, score) {
       const ms = Date.now() - this.start;
@@ -573,6 +599,13 @@ var Stockfih = (function () {
       if (ply > this.seldepth) this.seldepth = ply;
       if (b.half >= 100 || this.isRepetition(b)) return 0;
       if (ply >= MAX_PLY) return evaluate(b);
+      if (this.tb && b.phase <= 8) {
+        const pc = b.pcount;
+        if (pc[0] + pc[1] + pc[2] + pc[3] + pc[4] + pc[5] + pc[7] + pc[8] + pc[9] + pc[10] + pc[11] + pc[12] <= 4) {
+          const s = this.tbScore(b, ply);
+          if (s !== null) { this.tbHits = (this.tbHits || 0) + 1; return s; }
+        }
+      }
       if (alpha < -MATE + ply) alpha = -MATE + ply;
       if (beta > MATE - ply - 1) beta = MATE - ply - 1;
       if (alpha >= beta) return alpha;

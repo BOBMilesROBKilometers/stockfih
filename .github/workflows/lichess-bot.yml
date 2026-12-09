@@ -27,6 +27,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Stockfih's own endgame tables (<= 4 pieces, 43 MB). Built once (~7 min), then reused from the cache.
+      - name: Restore endgame tables
+        id: tbcache
+        uses: actions/cache@v4
+        with:
+          path: web/tb
+          key: stockfih-tb-${{ hashFiles('web/tablebase.js', 'web/build_tables.js') }}
+      - name: Build endgame tables
+        if: steps.tbcache.outputs.cache-hit != 'true'
+        run: node web/build_tables.js
       - name: Set up lichess-bot
         env:
           STOCKFIH_BOT_HOME: ${{ runner.temp }}/bot
