@@ -37,11 +37,20 @@ jobs:
       - name: Build endgame tables
         if: steps.tbcache.outputs.cache-hit != 'true'
         run: node web/build_tables.js
+      # Fetch lichess-bot with GitHub's own checkout action (authenticated, with retries) instead of a plain git clone,
+      # which GitHub sometimes answers with 403.
+      - name: Get lichess-bot
+        uses: actions/checkout@v4
+        with:
+          repository: lichess-bot-devs/lichess-bot
+          path: .lichess-bot
+          persist-credentials: false
       - name: Set up lichess-bot
         env:
           STOCKFIH_BOT_HOME: ${{ runner.temp }}/bot
         run: |
           mkdir -p "$STOCKFIH_BOT_HOME/books"
+          mv .lichess-bot "$STOCKFIH_BOT_HOME/lichess-bot"
           cp lichess/books/masters.bin "$STOCKFIH_BOT_HOME/books/" || true
           bash lichess/setup.sh
       - name: Play
