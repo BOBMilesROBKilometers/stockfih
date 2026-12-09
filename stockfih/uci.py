@@ -1,10 +1,15 @@
 """UCI protocol front end, so the engine works in any chess GUI (Arena, Cute Chess, BanksiaGUI...)."""
+import os
 import sys
 import threading
 
 import chess
 
 from .search import Searcher, Limits, MATE_BOUND, MATE
+from .tablebase import Tablebases, OwnTables
+
+# Stockfih's own <=4-piece tables (built by web/build_tables.js); used when present.
+OWN_TB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "tb")
 
 NAME = "Stockfih 0.1"
 AUTHOR = "William"
@@ -62,7 +67,8 @@ def _parse_go(tokens):
 
 
 def main():
-    searcher = Searcher()
+    tables = Tablebases(own_folder=OWN_TB)
+    searcher = Searcher(tablebases=tables if tables.own else None)
     searcher.on_info = _on_info
     board = chess.Board()
     thread = None
@@ -86,6 +92,8 @@ def main():
             _send(f"id name {NAME}")
             _send(f"id author {AUTHOR}")
             _send("option name Hash type spin default 256 min 1 max 4096")
+            _send("option name SyzygyPath type string default <empty>")
+            _send("option name OwnTablebases type check default true")
             _send("uciok")
         elif cmd == "isready":
             _send("readyok")
@@ -94,6 +102,14 @@ def main():
             if "Hash" in tokens and "value" in tokens:
                 mb = int(tokens[tokens.index("value") + 1])
                 searcher.hash_entries = max(10_000, mb * 10_000)
+            elif "SyzygyPath" in tokens and "value" in tokens:
+                path = " ".join(tokens[tokens.index("value") + 1:])
+                tables.set_syzygy("" if path == "<empty>" else path)
+                searcher.tb = tables if (tables.own or tables.syzygy) else None
+            elif "OwnTablebases" in tokens and "value" in tokens:
+                on = tokens[tokens.index("value") + 1].lower() == "true"
+                tables.own = OwnTables(OWN_TB) if on and os.path.isdir(OWN_TB) else None
+                searcher.tb = tables if (tables.own or tables.syzygy) else None
         elif cmd == "ucinewgame":
             wait()
             searcher.new_game()

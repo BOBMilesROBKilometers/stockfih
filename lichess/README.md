@@ -40,3 +40,7 @@ The `Lichess bot` workflow (`.github/workflows/lichess-bot.yml`) plays for up to
 
 The workflow only works once it is on the default branch (main). The bot log is saved as a run artifact.
 GitHub Actions is meant for build and test jobs, not always-on servers, so use it for sessions now and then; a Mac or a small server is the long-term home.
+
+## Endgames
+- With 7 or fewer pieces the bot asks the Lichess tablebase for the perfect move (`online_egtb` in the config) while it has at least 5 seconds on its clock.
+- Stockfih's own tables (4 or fewer pieces, `web/tb/`, built by `node web/build_tables.js`) also sit inside the engine's search, so it steers 5- and 6-piece endings into won 4-piece ones even without the internet. The GitHub Actions workflow builds them once and caches them. To use them on the Mac, run `node web/build_tables.js` once in the repo folder (about 7 minutes, 43 MB).

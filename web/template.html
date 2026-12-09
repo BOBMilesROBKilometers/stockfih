@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Stockfih</title>
-<meta name="claude:search" content="A chessboard where you play a full game against Stockfih, a classical alpha-beta chess engine compiled to WebAssembly and running in your browser. Pick white, black or random, set how long the engine thinks per move, and see its search depth, evaluation and expected line as it plays. Wooden tournament board with a move list, undo, flip and PGN copy.">
+<meta name="claude:search" content="A chessboard where you play a full game against Stockfih, a classical alpha-beta chess engine compiled to WebAssembly and running in your browser. Pick white, black or random, set how long the engine thinks per move, and see its search depth, evaluation and expected line as it plays. Wooden tournament board with a move list, undo, flip and PGN copy, plus endgame practice positions where the engine plays perfectly from its endgame tables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -96,11 +96,16 @@ button:disabled{opacity:.45;cursor:default}
       <div class="row" style="margin:0">
         <button class="go" id="newBtn">Start game</button><button id="undoBtn">Take back</button><button id="flipBtn">Flip</button><button id="hintBtn">Hint</button>
       </div>
+      <p class="lbl">Or practise an endgame (you get the extra material)</p>
+      <div class="row" id="egBtns" style="margin:0">
+        <button data-fen="8/8/8/4k3/8/8/8/4K2Q w - - 0 1">K+Q v K</button><button data-fen="8/8/8/4k3/8/8/8/R3K3 w - - 0 1">K+R v K</button><button data-fen="8/8/4k3/8/8/8/8/2B1KN2 w - - 0 1">K+B+N v K</button><button data-fen="3rk3/8/8/8/8/8/8/3QK3 w - - 0 1">K+Q v K+R</button><button data-fen="8/8/8/3k4/8/8/4P3/4K3 w - - 0 1">K+P v K</button><button data-fen="8/8/8/8/4k3/8/3pK3/5R2 w - - 0 1">K+R v K+P</button>
+      </div>
     </div>
     <div class="card think">
       <h2>What Stockfih is thinking</h2>
       <dl><dt>Evaluation</dt><dd id="iEval">–</dd><dt>Depth</dt><dd id="iDepth">–</dd><dt>Positions</dt><dd id="iNodes">–</dd><dt>Speed</dt><dd id="iNps">–</dd><dt>Engine</dt><dd id="iEngine">JavaScript</dd></dl>
       <div class="pv" id="iPv"></div>
+      <p class="note" id="tbNote">Endgame tables: perfect play once 4 or fewer pieces are left. They download when the game gets down to 5 pieces.</p>
     </div>
     <div class="card">
       <h2>Scoresheet</h2>
@@ -114,7 +119,9 @@ button:disabled{opacity:.45;cursor:default}
 <div class="modal" id="overModal"><div class="box"><h2 id="overTitle" style="font:600 22px Fraunces,serif;margin:0 0 6px"></h2><p id="overText" style="margin:0 0 14px"></p><button class="go" id="overNew">New game</button> <button id="overClose">Look at board</button></div></div>
 
 <script>/*ENGINE*/</script>
+<script>/*TB*/</script>
 <script id="engsrc" type="text/plain">/*ENGINE_TEXT*/</script>
+<script id="tbsrc" type="text/plain">/*TB_TEXT*/</script>
 <script id="wasmsrc" type="text/plain">/*WASM_TEXT*/</script>
 <script>
 {
@@ -128,11 +135,19 @@ let selected = -1, thinking = false, over = false, hintMove = 0, lastEval = null
 // ---- worker
 // The engine worker runs the WebAssembly core: several threads sharing one hash table (Lazy SMP) when the
 // page may share memory between workers, else one WebAssembly thread, else the JavaScript engine.
+// Endgames the tables cover (5 pieces or fewer) go to the JavaScript search, which probes the tables.
 const WASM_ST = '/*WASM_ST*/', WASM_MT = '/*WASM_MT*/';
-const workerSrc = $('engsrc').textContent + '\n' + $('wasmsrc').textContent + `
+const workerSrc = $('engsrc').textContent + '\n' + $('tbsrc').textContent + '\n' + $('wasmsrc').textContent + `
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const helperSrc = self.__helperSrc;
-let eng = null, queue = [], label = 'JavaScript';
+let eng = null, label = 'JavaScript';
+const jsSearcher = new Stockfih.Searcher(20);
+jsSearcher.tb = StockfihTB;
+function tbCovers(b) {
+  let n = 0;
+  for (let s = 0; s < 64; s++) if (b.sq[s]) n++;
+  return n <= 5 && StockfihTB.reachable(b.sq).some(sig => StockfihTB.has(sig));
+}
 async function boot(threads) {
   try {
     if (threads > 1 && StockfihSMP.supported()) {
@@ -148,16 +163,18 @@ async function boot(threads) {
     eng = { newGame: () => w.newGame(), search: (b, l, cb) => { w.onInfo = cb; return w.search(b, l); } };
     label = 'WebAssembly, 1 thread';
   } catch (e) {
-    const s = new Stockfih.Searcher(20);
-    eng = { newGame: () => s.newGame(), search: (b, l, cb) => { s.onInfo = cb; return s.search(b, l); } };
+    eng = { newGame() {}, search: (b, l, cb) => { jsSearcher.onInfo = cb; return jsSearcher.search(b, l); } };
   }
 }
 async function handle(d) {
-  if (d.type === 'new') { eng.newGame(); return; }
+  if (d.type === 'new') { eng.newGame(); jsSearcher.newGame(); return; }
+  if (d.type === 'tb') { StockfihTB.load(d.sig, new Int8Array(d.buf)); return; }
   const b = new Stockfih.Board(d.startFen);
   for (const u of d.moves) { const m = b.legal().find(x => Stockfih.uci(x) === u); b.play(m); }
-  const r = await eng.search(b, { movetime: d.movetime }, info => postMessage({ type: 'info', id: d.id, info, side: b.side, engine: label }));
-  postMessage({ type: 'done', id: d.id, move: Stockfih.uci(r.move), info: r.info, side: b.side, hint: d.hint, engine: label });
+  const tb = tbCovers(b), used = tb ? 'JavaScript + endgame tables' : label;
+  const cb = info => postMessage({ type: 'info', id: d.id, info, side: b.side, engine: used });
+  const r = tb ? (jsSearcher.onInfo = cb, jsSearcher.search(b, { movetime: d.movetime })) : await eng.search(b, { movetime: d.movetime }, cb);
+  postMessage({ type: 'done', id: d.id, move: Stockfih.uci(r.move), info: r.info, side: b.side, hint: d.hint, engine: used });
 }
 let chain = null;
 onmessage = e => {
@@ -175,12 +192,14 @@ catch (e) { worker = null; }
 const ucis = () => game.moves.map(S.uci);
 // Fallback when workers are blocked: search on the main thread.
 const localSearcher = worker ? null : new S.Searcher(20);
+if (localSearcher) localSearcher.tb = StockfihTB;
 function ask(hint) {
   const id = ++searchId, msg = { id, startFen: START, moves: replayUcis(), movetime: hint ? Math.min(thinkMs, 2000) : thinkMs, hint };
   if (worker) worker.postMessage(msg);
   else setTimeout(() => { const b = new S.Board(START); for (const m of game.moves) b.play(m); localSearcher.onInfo = info => onMsg({ type: 'info', id, info, side: b.side }); const r = localSearcher.search(b, { movetime: msg.movetime }); onMsg({ type: 'done', id, move: S.uci(r.move), info: r.info, side: b.side, hint }); }, 30);
 }
-const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const INITIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+let START = INITIAL;
 const replayUcis = () => ucis();
 if (worker) worker.onmessage = e => onMsg(e.data);
 function onMsg(d) {
@@ -193,6 +212,55 @@ function onMsg(d) {
   const m = game.legal().find(x => S.uci(x) === d.move);
   if (m) doMove(m);
 }
+// ---- endgame tables
+// Tables sit beside this page under tb/ and are fetched when the game is down to 5
+// pieces. If a download fails (page opened from a file, say), a helper worker builds the table instead.
+const tbState = new Map(); // sig -> 'loading' | 'ready' | 'failed'
+let tbBuilder = null;
+function tbInstall(sig, buf) {
+  if (worker) worker.postMessage({ type: 'tb', sig, buf }, [buf]);
+  else StockfihTB.load(sig, new Int8Array(buf));
+  tbState.set(sig, 'ready'); tbShow();
+}
+function tbBuild(sig) {
+  try {
+    if (!tbBuilder) {
+      tbBuilder = new Worker(URL.createObjectURL(new Blob([$('tbsrc').textContent + `
+onmessage = e => { const T = StockfihTB.build(e.data); postMessage({ sig: e.data, buf: T.val.slice().buffer }); };`], { type: 'text/javascript' })));
+      tbBuilder.onmessage = e => tbInstall(e.data.sig, e.data.buf);
+    }
+    tbBuilder.postMessage(sig);
+  } catch (e) { tbState.set(sig, 'failed'); tbShow(); }
+}
+async function tbFetch(sig) {
+  tbState.set(sig, 'loading'); tbShow();
+  try {
+    // Published copies are base64 text (tb/<ending>.b64.txt); a local folder can hold the .bin.gz files.
+    let res = await fetch('tb/' + sig + '.b64.txt'), buf;
+    if (res.ok) { const t = atob((await res.text()).trim()), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); buf = u.buffer; }
+    else { res = await fetch('tb/' + sig + '.bin.gz'); if (!res.ok) throw new Error('no file'); buf = await res.arrayBuffer(); }
+    const head = new Uint8Array(buf, 0, 2);
+    // The server may already have undone the gzip (Content-Encoding); otherwise unzip here.
+    if (head[0] === 0x1f && head[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    if (buf.byteLength !== StockfihTB.sizeOf(sig)) throw new Error('bad size');
+    tbInstall(sig, buf);
+  } catch (e) { tbBuild(sig); }
+}
+function tbNeed() {
+  let n = 0;
+  for (let s = 0; s < 64; s++) if (game.sq[s]) n++;
+  if (n > 5) return;
+  const sigs = StockfihTB.reachable(game.sq).filter(s => !tbState.has(s));
+  // The current ending first, then the smaller ones it can turn into.
+  sigs.sort((a, b) => b.length - a.length);
+  for (const s of sigs) tbFetch(s);
+}
+function tbShow() {
+  const ready = [...tbState].filter(([, v]) => v === 'ready').map(([k]) => k), loading = [...tbState].filter(([, v]) => v === 'loading').length;
+  if (!tbState.size) return;
+  $('tbNote').textContent = 'Endgame tables: ' + (ready.length ? ready.length + ' loaded' : 'none yet') + (loading ? ', ' + loading + ' downloading' : '') + '. Perfect play once 4 or fewer pieces are left.';
+}
+
 function fmtScore(s, side) {
   const w = side === 0 ? s : -s; // white's view
   if (Math.abs(s) >= S.MATE_BOUND) { const n = Math.ceil((S.MATE - Math.abs(s)) / 2); return (w > 0 ? '+' : '−') + 'M' + n; }
@@ -203,7 +271,7 @@ function showInfo(info, side) {
   const w = side === 0 ? info.score : -info.score;
   lastEval = w;
   $('iEval').textContent = fmtScore(info.score, side) + (w > 30 ? ' (White better)' : w < -30 ? ' (Black better)' : ' (about equal)');
-  $('iDepth').textContent = info.depth + ' plies (selective ' + info.seldepth + ')';
+  $('iDepth').textContent = info.tb ? 'Endgame table (perfect play)' : info.depth + ' plies (selective ' + info.seldepth + ')';
   $('iNodes').textContent = info.nodes.toLocaleString();
   $('iNps').textContent = info.nps.toLocaleString() + ' per second';
   // PV in SAN
@@ -262,7 +330,7 @@ function setStatus(text) {
 
 // ---- moves
 function doMove(m) {
-  game.play(m); selected = -1; hintMove = 0; save();
+  game.play(m); selected = -1; hintMove = 0; save(); tbNeed();
   const res = game.result();
   render();
   if (res) return finish(res);
@@ -317,9 +385,11 @@ window.addEventListener('pointerup', e => {
 function pick(groupId, attr, val) { for (const b of $(groupId).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset[attr] === val); }
 $('colorBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; prefColor = b.dataset.c; pick('colorBtns', 'c', prefColor); savePrefs(); };
 $('timeBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; thinkMs = +b.dataset.t; pick('timeBtns', 't', b.dataset.t); savePrefs(); setStatus(); };
-function newGame() {
+function newGame(fen) {
+  START = typeof fen === 'string' ? fen : INITIAL;
   searchId++; game = new S.Board(START); over = false; thinking = false; selected = -1; hintMove = 0;
-  human = prefColor === 'r' ? (Math.random() < .5 ? 0 : 1) : prefColor === 'b' ? 1 : 0;
+  human = typeof fen === 'string' ? game.side : prefColor === 'r' ? (Math.random() < .5 ? 0 : 1) : prefColor === 'b' ? 1 : 0;
+  tbNeed();
   flipped = human === 1;
   if (worker) worker.postMessage({ type: 'new' }); else localSearcher.newGame();
   ['iEval', 'iDepth', 'iNodes', 'iNps'].forEach(id => $(id).textContent = '–'); $('iPv').textContent = ''; $('evalfill').style.height = '50%';
@@ -328,7 +398,8 @@ function newGame() {
   if (game.side !== human) { thinking = true; ask(false); render(); }
   setStatus();
 }
-$('newBtn').onclick = newGame; $('overNew').onclick = newGame;
+$('newBtn').onclick = () => newGame(); $('overNew').onclick = () => newGame(START === INITIAL ? undefined : START);
+$('egBtns').onclick = e => { const b = e.target.closest('button'); if (b) newGame(b.dataset.fen); };
 $('overClose').onclick = () => $('overModal').classList.remove('on');
 $('flipBtn').onclick = () => { flipped = !flipped; render(); if (lastEval !== null) $('evalfill').style.height = (flipped ? 100 - parseFloat($('evalfill').style.height) : parseFloat($('evalfill').style.height)) + '%'; };
 $('undoBtn').onclick = () => {
@@ -347,15 +418,15 @@ $('pgnBtn').onclick = async () => {
 };
 
 // ---- persistence (this browser only)
-function save() { try { localStorage.setItem('stockfih-game', JSON.stringify({ moves: ucis(), human })); } catch (e) {} }
+function save() { try { localStorage.setItem('stockfih-game', JSON.stringify({ moves: ucis(), human, start: START })); } catch (e) {} }
 function savePrefs() { try { localStorage.setItem('stockfih-prefs', JSON.stringify({ prefColor, thinkMs })); } catch (e) {} }
 try {
   const p = JSON.parse(localStorage.getItem('stockfih-prefs') || 'null');
   if (p) { prefColor = p.prefColor || 'w'; thinkMs = p.thinkMs || 3000; pick('colorBtns', 'c', prefColor); pick('timeBtns', 't', String(thinkMs)); }
   const g = JSON.parse(localStorage.getItem('stockfih-game') || 'null');
-  if (g && g.moves) { human = g.human || 0; flipped = human === 1; for (const u of g.moves) { const m = game.legal().find(x => S.uci(x) === u); if (!m) break; game.play(m); } }
+  if (g && g.moves) { human = g.human || 0; flipped = human === 1; if (g.start) { START = g.start; game = new S.Board(START); } for (const u of g.moves) { const m = game.legal().find(x => S.uci(x) === u); if (!m) break; game.play(m); } }
 } catch (e) {}
-render();
+render(); tbNeed();
 const r0 = game.result();
 if (r0) finish(r0);
 else if (game.side !== human) { thinking = true; ask(false); render(); }

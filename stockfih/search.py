@@ -13,6 +13,7 @@ from .evaluate import evaluate, MG_VALUE
 INF = 1_000_000
 MATE = 100_000
 MATE_BOUND = MATE - 1000
+TB_WIN = MATE_BOUND - 200  # Syzygy win without a known mate distance
 MAX_PLY = 128
 
 EXACT, LOWER, UPPER = 0, 1, 2
@@ -39,10 +40,11 @@ class Limits:
 
 
 class Searcher:
-    def __init__(self, hash_entries=2_000_000, evaluator=None):
+    def __init__(self, hash_entries=2_000_000, evaluator=None, tablebases=None):
         """evaluator: callable(board) -> centipawns for the side to move.
         Defaults to the handcrafted eval; swap in a neural net (NNUE / learned model) later."""
         self.evaluate = evaluator or evaluate
+        self.tb = tablebases  # stockfih.tablebase.Tablebases or None
         self.tt = {}
         self.hash_entries = hash_entries
         self.stop_flag = False
@@ -121,6 +123,13 @@ class Searcher:
         legal = list(board.legal_moves)
         if not legal:
             return None, 0
+        if self.tb:
+            hit = self.tb.root_move(board, MATE, TB_WIN)
+            if hit:
+                if self.on_info:
+                    self.on_info({"depth": 1, "seldepth": 1, "score": hit[1], "nodes": len(legal),
+                                  "time": 0, "nps": 0, "pv": [hit[0]]})
+                return hit
         best_move = legal[0]
         best_score = 0
         if len(legal) == 1 and not lim.infinite and lim.depth is None:
@@ -284,6 +293,10 @@ class Searcher:
             return 0
         if ply >= MAX_PLY:
             return self.evaluate(board)
+        if self.tb and chess.popcount(board.occupied) <= self.tb.max_pieces:
+            tb_score = self.tb.score(board, ply, MATE, TB_WIN)
+            if tb_score is not None:
+                return tb_score
 
         # Mate distance pruning.
         alpha = max(alpha, -MATE + ply)
