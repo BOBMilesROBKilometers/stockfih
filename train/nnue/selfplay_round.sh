@@ -16,6 +16,7 @@ P=${PROCS:-$(nproc)}
 GAMES=${GAMES:-6000}            # games per process
 MAX_POSITIONS=${MAX_POSITIONS:-10000000}
 GATE_GAMES=${GATE_GAMES:-400}
+HIDDEN=${HIDDEN:-256}           # hidden units per side (256 since Dec 2026: ties 128 at 100 ms, +37 at 300 ms)
 STOCKFISH=${STOCKFISH:-$(command -v stockfish || echo /usr/games/stockfish)}
 SEED=${SEED:-$(date +%s)}
 N=train/nnue
@@ -38,7 +39,7 @@ touch "$WORK/gm.txt"
 cat "$WORK/gm.txt" "$WORK/data.txt" | shuf > "$WORK/train.txt"
 echo "training positions: $(wc -l < "$WORK/train.txt")"
 echo "== training"
-python3 $N/train.py --data "$WORK/train.txt" --hidden 128 --psqt --lambda 1.0 --epochs 15 --batch 4096 --out "$WORK/new.bin" --threads "$P" | tail -n 3
+python3 $N/train.py --data "$WORK/train.txt" --hidden "$HIDDEN" --psqt --lambda 1.0 --epochs 15 --batch 4096 --out "$WORK/new.bin" --threads "$P" | tail -n 3
 rm -f "$WORK/train.txt"
 echo "== gate: new net vs current net, $GATE_GAMES games at 100 ms/move"
 node wasm/match.js --a wasm --b wasm --neta "$WORK/new.bin" --netb "$WORK/cur.bin" --openings $N/openings/8moves.epd \

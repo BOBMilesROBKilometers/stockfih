@@ -57,3 +57,10 @@ filter on the current engine.js is stricter than before). Net on 29.9M (5.7M sel
 KingBase) vs the 22.9M net: +29.6 ± 27.6 and +15.6 ± 25.2 in two 400-game gates, about **+23 ± 19 over 800 games**.
 Smaller gain than the 2400+ positions gave: the net is approaching what 128 hidden units and this data can do.
 The self-play workflow does not build the KingBase set (only the 2400+ set); its nets are gated against this one.
+
+256-wide net (Dec 2026): on the same 29.9M positions a 256-wide net reaches a much lower loss (val 0.00112 vs
+0.00133) but runs about 23% slower in the WASM core (1.23M vs 1.60M nps, bench depth 11). At equal time it tied
+the 128-wide net at 100 ms/move (+3.5 ± 26, 400 games) and won at 300 ms/move (**+37 ± 28**, 300 games), where
+real games are played (the Lichess bot and the play page think for a second or more). It replaced the 128-wide
+net, and the self-play workflow now trains 256-wide nets (`HIDDEN` in selfplay_round.sh). On 2.3M positions
+256 had been 91 Elo worse: the bigger net needed the bigger dataset.
