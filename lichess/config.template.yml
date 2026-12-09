@@ -110,7 +110,9 @@ matchmaking:
     - 1
     - 2
     - 3
-  opponent_rating_difference: 600  # wide pool: a new bot gets turned down a lot
+  opponent_min_rating: 2200        # fixed band around its real strength (~2550), so a high
+  opponent_max_rating: 2700        # provisional rating doesn't pair it with 2900+ bots
+  opponent_rating_difference:      # empty = use the fixed band above
   rating_preference: "none"
   challenge_mode: "random"         # mix of rated and casual; more bots accept casual games
   challenge_filter: "coarse"       # stop re-challenging bots that declined

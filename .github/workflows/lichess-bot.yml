@@ -1,9 +1,13 @@
 # Runs the Stockfih Lichess bot on GitHub's servers for a few hours.
 # Needs a repo secret LICHESS_BOT_TOKEN (Settings > Secrets and variables > Actions).
-# Start it from the Actions tab: "Lichess bot" > "Run workflow".
+# Runs by itself every 6 hours; you can also start it from the Actions tab: "Lichess bot" > "Run workflow".
 name: Lichess bot
 
 on:
+  # Plays on its own: a 5.5-hour session starting every 6 hours (times in UTC; GitHub may start a few minutes late).
+  # To pause it, open Actions > Lichess bot > "..." > Disable workflow.
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       hours:
@@ -37,18 +41,27 @@ jobs:
       - name: Build endgame tables
         if: steps.tbcache.outputs.cache-hit != 'true'
         run: node web/build_tables.js
+      # Fetch lichess-bot with GitHub's own checkout action (authenticated, with retries) instead of a plain git clone,
+      # which GitHub sometimes answers with 403.
+      - name: Get lichess-bot
+        uses: actions/checkout@v4
+        with:
+          repository: lichess-bot-devs/lichess-bot
+          path: .lichess-bot
+          persist-credentials: false
       - name: Set up lichess-bot
         env:
           STOCKFIH_BOT_HOME: ${{ runner.temp }}/bot
         run: |
           mkdir -p "$STOCKFIH_BOT_HOME/books"
+          mv .lichess-bot "$STOCKFIH_BOT_HOME/lichess-bot"
           cp lichess/books/masters.bin "$STOCKFIH_BOT_HOME/books/" || true
           bash lichess/setup.sh
       - name: Play
         env:
           STOCKFIH_BOT_HOME: ${{ runner.temp }}/bot
           LICHESS_BOT_TOKEN: ${{ secrets.LICHESS_BOT_TOKEN }}
-          HOURS: ${{ inputs.hours }}
+          HOURS: ${{ inputs.hours || '5.5' }}   # scheduled runs have no input
         run: |
           [ -n "$LICHESS_BOT_TOKEN" ] || { echo "Add the LICHESS_BOT_TOKEN secret first."; exit 1; }
           MIN=$(python3 -c "import os; print(int(min(max(float(os.environ['HOURS']), 0.1), 5.5) * 60))")
