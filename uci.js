@@ -116,16 +116,15 @@ function setPosition(tokens) {
   }
 }
 
-// Time to spend on this move, in ms.
+// Time limits for this move, in ms: { movetime } for "go movetime", { movetime (hard cap), soft } on a clock.
+// STOCKFIH_TM=old switches back to the previous fixed budget per move.
+const TM = require('./timeman.js');
 function allot(g) {
-  if (g.movetime) return Math.max(10, g.movetime - opts.overhead);
+  if (g.movetime) return { movetime: Math.max(10, g.movetime - opts.overhead) };
   const white = board.side === 0;
   const left = white ? g.wtime : g.btime, inc = (white ? g.winc : g.binc) || 0;
-  if (left === undefined) return 0;  // no clock given
-  const mtg = g.movestogo ? Math.min(g.movestogo, 40) : 30;
-  let t = left / mtg + inc * 0.8;
-  t = Math.min(t, left * 0.25, left - opts.overhead - 50);
-  return Math.max(10, Math.floor(t - opts.overhead));
+  if (left === undefined) return {};  // no clock given
+  return (process.env.STOCKFIH_TM === 'old' ? TM.allotOld : TM.allot)({ left, inc, movestogo: g.movestogo || 0, overhead: opts.overhead });
 }
 
 async function go(tokens) {
@@ -136,9 +135,7 @@ async function go(tokens) {
   }
   if (!searcher) newSearcher();
   tbLoadFor(board);
-  const limits = {};
-  const t = allot(g);
-  if (t) limits.movetime = t;
+  const limits = allot(g);
   if (g.depth) limits.depth = g.depth;
   if (g.nodes) limits.nodes = g.nodes;
   if (!limits.movetime && !limits.depth && !limits.nodes) limits.movetime = 5000;  // "go infinite" or bare "go"

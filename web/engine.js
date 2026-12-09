@@ -422,6 +422,18 @@ var Stockfih = (function () {
   const STOP = { stopped: true };
   const MB = 256; // move-buffer slots per ply
 
+  // Time management, called after each finished iteration of a clock search (same formula in wasm/engine.c).
+  // Returns how much of the soft time to aim for: more while the best move keeps changing or the score
+  // is falling, less once the same move has stayed best for several iterations.
+  function timeFactor(tm, depth, move, score) {
+    if (depth >= 2 && move !== tm.prevBest) { tm.changes += 1; tm.stable = 0; } else tm.stable++;
+    const fall = depth >= 2 ? Math.max(0, Math.min(250, tm.prevScore - score)) : 0;
+    let f = (1 + tm.changes) * (1 + fall / 200) * (tm.stable >= 6 ? 0.65 : tm.stable >= 3 ? 0.85 : 1);
+    f = Math.max(0.35, Math.min(3, f));
+    tm.changes *= 0.5; tm.prevBest = move; tm.prevScore = score;
+    return f;
+  }
+
   class Searcher {
     constructor(ttBits) {
       this.ttSize = 1 << (ttBits || 20);
@@ -447,13 +459,18 @@ var Stockfih = (function () {
       if (this.hardDeadline && Date.now() >= this.hardDeadline) throw STOP;
       if (this.nodeLimit && this.nodes >= this.nodeLimit) throw STOP;
     }
-    // limits: { movetime (ms), depth, nodes }
+    // limits: { movetime (ms), depth, nodes, soft (ms) }
+    // movetime alone: a fixed budget. With soft (a clock game): soft is the normal time for this move and
+    // movetime the hard cap; the soft target grows when the best move changes or the score drops and
+    // shrinks when the best move stays the same (see timeFactor).
     search(board, limits) {
       const b = new Board(board.fen());
       this.stopFlag = false; this.nodes = 0; this.seldepth = 0; this.start = Date.now();
       const mt = limits.movetime ? Math.max(1, limits.movetime - 20) : 0;
       this.softDeadline = mt ? this.start + mt : 0; this.hardDeadline = mt ? this.start + mt : 0;
       this.nodeLimit = limits.nodes || 0;
+      const soft = limits.soft && mt ? Math.min(limits.soft, mt) : 0;
+      const tm = { prevBest: 0, prevScore: 0, changes: 0, stable: 0 };
       let maxDepth = limits.depth || MAX_PLY - 1;
       for (const h of this.history) for (let i = 0; i < 4096; i++) h[i] >>= 3;
       this.killers.fill(0);
@@ -492,7 +509,8 @@ var Stockfih = (function () {
         bestMove = this.rootBest; bestScore = score;
         lastInfo = this.report(b, depth, bestScore);
         if (Math.abs(bestScore) >= MATE_BOUND && !limits.depth && MATE - Math.abs(bestScore) <= depth) break;
-        if (this.softDeadline && Date.now() > this.start + (this.softDeadline - this.start) * 0.6) break;
+        if (soft) { if (Date.now() - this.start > soft * timeFactor(tm, depth, bestMove, bestScore) * 0.6) break; }
+        else if (this.softDeadline && Date.now() > this.start + (this.softDeadline - this.start) * 0.6) break;
       }
       return { move: bestMove, score: bestScore, info: lastInfo };
     }

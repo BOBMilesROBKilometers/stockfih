@@ -76,6 +76,7 @@ var StockfihWasm = (function () {
         new Int32Array(mem(), sh.stop, 1)[0] = 0;
         setOnInfo(api.onInfo);
         const t0 = now();
+        if (X.set_soft) X.set_soft(th, limits.soft || 0);
         const move = X.search(th, limits.movetime || 0, limits.depth || 0, limits.nodes || 0, 0);
         const ms = now() - t0, nodes = X.get_nodes(th);
         const info = { depth: X.get_depth(th), seldepth: X.get_seldepth(th), score: X.get_score(th), nodes, time: Math.round(ms), nps: ms ? Math.round(nodes * 1000 / ms) : 0, pv: (lastInfo() || { pv: [] }).pv };
