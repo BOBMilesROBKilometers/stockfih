@@ -50,3 +50,10 @@ All grandmaster positions (Dec 2026): the other 11.2M quiet GM positions were la
 22.9M (5.7M round-2 + 17.2M GM) beat the 11.7M net by **+68 ± 25 Elo** (400 games, same gate) and replaced it.
 More data keeps helping: about +140 from the first 6M GM positions, +68 more from the next 11M.
 `build_gm_data.sh` now defaults to all 33 files and up to 17M positions.
+
+KingBase 2017 (Dec 2026): the 55 `Kingbase/KingBase2017-*.pgn` files of rozim/ChessData (about 2M games, players
+rated 2000+). `extract_gm.py --every 3` gave 36M positions, 31.7M not already in the data, 7.0M quiet (the quiet
+filter on the current engine.js is stricter than before). Net on 29.9M (5.7M self-play + 17.2M 2400+ + 7.0M
+KingBase) vs the 22.9M net: +29.6 ± 27.6 and +15.6 ± 25.2 in two 400-game gates, about **+23 ± 19 over 800 games**.
+Smaller gain than the 2400+ positions gave: the net is approaching what 128 hidden units and this data can do.
+The self-play workflow does not build the KingBase set (only the 2400+ set); its nets are gated against this one.
