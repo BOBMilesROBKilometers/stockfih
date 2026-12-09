@@ -120,6 +120,8 @@ button:disabled{opacity:.45;cursor:default}
 
 <script>/*ENGINE*/</script>
 <script>/*TB*/</script>
+<script>/*BOOK_DATA*/</script>
+<script>/*BOOK*/</script>
 <script id="engsrc" type="text/plain">/*ENGINE_TEXT*/</script>
 <script id="tbsrc" type="text/plain">/*TB_TEXT*/</script>
 <script id="wasmsrc" type="text/plain">/*WASM_TEXT*/</script>
@@ -193,7 +195,13 @@ const ucis = () => game.moves.map(S.uci);
 // Fallback when workers are blocked: search on the main thread.
 const localSearcher = worker ? null : new S.Searcher(20);
 if (localSearcher) localSearcher.tb = StockfihTB;
+// Opening book: from the normal start position, play (or hint) a move from the Stockfish-checked master book
+// while the game is still in it. Engine moves pick at random by weight for variety; hints take the top move.
 function ask(hint) {
+  if (START === INITIAL && self.StockfihBook) {
+    const m = StockfihBook.pick(game, !hint);
+    if (m) { const id = ++searchId; setTimeout(() => onMsg({ type: 'done', id, move: S.uci(m), book: true, hint, engine: 'Opening book' }), hint ? 150 : 400); return; }
+  }
   const id = ++searchId, msg = { id, startFen: START, moves: replayUcis(), movetime: hint ? Math.min(thinkMs, 2000) : thinkMs, hint };
   if (worker) worker.postMessage(msg);
   else setTimeout(() => { const b = new S.Board(START); for (const m of game.moves) b.play(m); localSearcher.onInfo = info => onMsg({ type: 'info', id, info, side: b.side }); const r = localSearcher.search(b, { movetime: msg.movetime }); onMsg({ type: 'done', id, move: S.uci(r.move), info: r.info, side: b.side, hint }); }, 30);
@@ -206,6 +214,7 @@ function onMsg(d) {
   if (d.engine) $('iEngine').textContent = d.engine;
   if (d.type === 'engine' || d.id !== searchId) return;
   if (d.type === 'info' || d.info) showInfo(d.info, d.side);
+  if (d.book) showBook();
   if (d.type !== 'done') return;
   if (d.hint) { hintMove = game.legal().find(m => S.uci(m) === d.move) || 0; thinking = false; render(); setStatus(); return; }
   thinking = false;
@@ -280,6 +289,11 @@ function showInfo(info, side) {
   $('iPv').textContent = san.length ? 'Expects: ' + san.join(' ') : '';
   const pct = Math.abs(info.score) >= S.MATE_BOUND ? (w > 0 ? 100 : 0) : 50 + 50 * (2 / (1 + Math.exp(-w / 300)) - 1);
   $('evalfill').style.height = (flipped ? 100 - pct : pct) + '%';
+}
+
+function showBook() {
+  $('iEval').textContent = 'Book move'; $('iDepth').textContent = 'Opening book (master games, checked by Stockfish)';
+  $('iNodes').textContent = '–'; $('iNps').textContent = '–'; $('iPv').textContent = '';
 }
 
 // ---- board rendering

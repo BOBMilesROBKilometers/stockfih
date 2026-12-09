@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Rate the WASM engine against Stockfish's UCI_Elo levels (Stockfish's scale, not FIDE).
 //   node wasm/vs_stockfish.js --engine wasm:1 --levels 2400,2600,2800 --games 20 --movetime 1000 --concurrency 3
+// --book 1 plays Stockfih's moves from the play page's opening book (web/book.js) while in book; use --openings startpos.
 // Each level gets --games games (colours alternate, openings from --openings). Prints per-level scores and a
 // maximum-likelihood rating with a 95% interval.
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
@@ -31,7 +32,7 @@ if (isMainThread) {
   const args = {};
   for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
   const levels = (args.levels || '2400,2600,2800').split(',').map(Number), per = +(args.games || 20), conc = +(args.concurrency || 3);
-  const lines = fs.readFileSync(args.openings || '/tmp/8moves.epd', 'utf8').split('\n').filter(Boolean);
+  const lines = args.openings === 'startpos' ? ['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'] : fs.readFileSync(args.openings || '/tmp/8moves.epd', 'utf8').split('\n').filter(Boolean);
   let s = +(args.seed || 11);
   const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
   const jobs = [];
@@ -59,6 +60,7 @@ if (isMainThread) {
   }
 } else {
   const a = workerData, JS = require(path.join(ROOT, 'web/engine.js'));
+  if (+a.book) { global.self = global; global.Stockfih = JS; require(path.join(ROOT, 'web/book_data.js')); require(path.join(ROOT, 'web/book.js')); }
   (async () => {
     const [kind, opt] = (a.engine || 'wasm:1').split(':'), threads = +(opt || 1);
     let eng;
@@ -78,7 +80,8 @@ if (isMainThread) {
         const r = b.result();
         if (r) { result = r === 'checkmate' ? (b.side === 0 ? '0-1' : '1-0') : '1/2-1/2'; break; }
         const ours = (b.side === 0) === job.white;
-        const u = ours ? JS.uci((await eng.search(b, { movetime: ms })).move) : await sf.go(job.fen, ucis, ms);
+        const bm = ours && +a.book ? self.StockfihBook.pick(b) : 0;
+        const u = bm ? JS.uci(bm) : ours ? JS.uci((await eng.search(b, { movetime: ms })).move) : await sf.go(job.fen, ucis, ms);
         const m = b.legal().find(x => JS.uci(x) === u);
         if (!m) { result = b.side === 0 ? '0-1' : '1-0'; break; }
         sans.push(b.san(m)); b.play(m); ucis.push(u);
