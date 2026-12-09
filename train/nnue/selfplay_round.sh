@@ -9,6 +9,8 @@
 # Needs: node 22, python3 with torch + numpy, Stockfish (STOCKFISH=/path), $WORK/data.txt (older labelled
 # positions, may be missing), optionally $WORK/gm.txt (fixed set of labelled grandmaster positions, always
 # trained on, never trimmed). Leaves the updated self-play dataset in $WORK/data.txt.
+# STAGE=data runs steps 1-2 and updates $WORK/data.txt; STAGE=train runs steps 3-4 on it; default: all.
+# (The workflow saves data.txt between the two, so a timeout in training never loses new positions.)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 WORK=${WORK:-work}; mkdir -p "$WORK"
@@ -16,12 +18,16 @@ P=${PROCS:-$(nproc)}
 GAMES=${GAMES:-6000}            # games per process
 MAX_POSITIONS=${MAX_POSITIONS:-10000000}
 GATE_GAMES=${GATE_GAMES:-400}
+EPOCHS=${EPOCHS:-15}
+STAGE=${STAGE:-all}
 HIDDEN=${HIDDEN:-256}           # hidden units per side (256 since Dec 2026: ties 128 at 100 ms, +37 at 300 ms)
 STOCKFISH=${STOCKFISH:-$(command -v stockfish || echo /usr/games/stockfish)}
 SEED=${SEED:-$(date +%s)}
 N=train/nnue
 cp web/stockfih.nnue "$WORK/cur.bin"
-rm -f "$WORK"/sp_*.txt "$WORK/ship"
+rm -f "$WORK/ship"
+if [ "$STAGE" != train ]; then
+rm -f "$WORK"/sp_*.txt
 echo "== self-play: $P x $GAMES games"
 for i in $(seq 1 "$P"); do
   if [ $((i % 2)) -eq 1 ]; then OP=$N/openings/8moves.epd; R=0.08; else OP=$N/openings/endgames.epd; R=0.05; fi
@@ -35,11 +41,13 @@ python3 -I $N/label_static.py --in "$WORK/sp.txt" --out "$WORK/sp_static.txt" --
 touch "$WORK/data.txt"
 cat "$WORK/data.txt" "$WORK/sp_static.txt" | tail -n "$MAX_POSITIONS" > "$WORK/data_new.txt"
 mv "$WORK/data_new.txt" "$WORK/data.txt"
+fi
+[ "$STAGE" = data ] && exit 0
 touch "$WORK/gm.txt"
 cat "$WORK/gm.txt" "$WORK/data.txt" | shuf > "$WORK/train.txt"
 echo "training positions: $(wc -l < "$WORK/train.txt")"
 echo "== training"
-python3 $N/train.py --data "$WORK/train.txt" --hidden "$HIDDEN" --psqt --lambda 1.0 --epochs 15 --batch 4096 --out "$WORK/new.bin" --threads "$P" | tail -n 3
+python3 $N/train.py --data "$WORK/train.txt" --hidden "$HIDDEN" --psqt --lambda 1.0 --epochs "$EPOCHS" --batch 4096 --out "$WORK/new.bin" --threads "$P" | tail -n 3
 rm -f "$WORK/train.txt"
 echo "== gate: new net vs current net, $GATE_GAMES games at 100 ms/move"
 node wasm/match.js --a wasm --b wasm --neta "$WORK/new.bin" --netb "$WORK/cur.bin" --openings $N/openings/8moves.epd \
