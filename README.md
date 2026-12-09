@@ -24,3 +24,16 @@ python match.py --games 20 --elo 1600 --tc 10+0.1   # play vs strength-limited S
 
 ## Limits
 Python move generation gives roughly 30-40k nodes/second, which is the main ceiling. Search depth is around 8-10 ply in a few seconds.
+
+## Opening book
+Stockfih plays its first moves from `data/books/masters_analyzed.bin` (UCI options `OwnBook`, `BookFile`).
+The book is built from ~20,700 master games (Tal, Fischer, Carlsen, Kasparov, Capablanca, Karpov, Alekhine,
+Botvinnik, Petrosian, Kramnik, Anand, Nakamura), and every move masters played at least 4 times was checked by Stockfish:
+```
+python data/build_tree.py data/analysis/tree.json data/games/*.pgn --plies 24
+python data/analyze_book.py data/analysis/tree.json data/analysis/evals.jsonl --min-games 4 --depth 16
+python data/make_analyzed_book.py data/analysis/tree.json data/analysis/evals.jsonl data/books/masters_analyzed.bin --report data/analysis/report.txt
+```
+A move stays in the book only if it is within 35 centipawns of the best master move and doesn't leave the mover worse than -1.2 pawns.
+Kept moves are weighted by how often masters played them, how well they scored, and how close they are to Stockfish's choice.
+`data/analysis/report.txt` lists the most popular master moves that were thrown out.

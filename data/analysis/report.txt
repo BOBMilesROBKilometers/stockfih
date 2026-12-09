@@ -1,0 +1,43 @@
+12111 positions analyzed, 20112 moves kept, 7211 dropped -> /tmp/masters_analyzed.bin (12104 book positions)
+
+Most-played master moves that Stockfish rejected:
+  c5       played  198x,   38cp worse than best, eval -69   rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq -
+  Nd7      played  166x,   37cp worse than best, eval -57   rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq -
+  f5       played  120x,   41cp worse than best, eval -63   rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -
+  g6       played   98x,   42cp worse than best, eval -64   rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -
+  g6       played   96x,   40cp worse than best, eval -50   rnbqkb1r/pppppppp/5n2/8/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq -
+  c5       played   85x,   46cp worse than best, eval -68   rnbqkb1r/pppp1ppp/4pn2/8/2PP4/5N2/PP2PPPP/RNBQKB1R b KQkq -
+  d5       played   82x,   40cp worse than best, eval -69   rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -
+  Bxc6     played   82x,   51cp worse than best, eval -6   r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq -
+  e5       played   63x,   45cp worse than best, eval -80   rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR b KQ -
+  f4       played   55x,   96cp worse than best, eval -52   rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  g3       played   46x,   49cp worse than best, eval -11   r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -
+  b3       played   45x,   45cp worse than best, eval -12   rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -
+  Bg5      played   45x,   42cp worse than best, eval +11   rnbqkb1r/pppppp1p/5np1/8/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq -
+  Be7      played   43x,   39cp worse than best, eval -25   rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/5N2/PP2PPPP/RN1QKB1R b KQkq -
+  dxc4     played   43x,   42cp worse than best, eval -72   rnbqkb1r/pp3ppp/2p1pn2/3p2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R b KQkq -
+  Be2      played   40x,   36cp worse than best, eval +16   r1bqkb1r/pp2pppp/2np1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq -
+  c4       played   38x,   42cp worse than best, eval +31   rnbqkbnr/pppppp1p/6p1/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -
+  e6       played   38x,   43cp worse than best, eval -31   rnbqkbnr/ppp1pppp/8/3p4/2P5/5N2/PP1PPPPP/RNBQKB1R b KQkq -
+  c6       played   36x,   44cp worse than best, eval -32   rnbqkbnr/ppp1pppp/8/3p4/2P5/5N2/PP1PPPPP/RNBQKB1R b KQkq -
+  d3       played   32x,   41cp worse than best, eval +2   rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  g3       played   31x,   43cp worse than best, eval +8   rnbqkbnr/pppppp1p/6p1/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq -
+  Nbd7     played   27x,   41cp worse than best, eval -27   rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/5N2/PP2PPPP/RN1QKB1R b KQkq -
+  Bg5      played   27x,   39cp worse than best, eval +1   rnbqk2r/ppp1ppbp/5np1/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq -
+  b6       played   27x,   62cp worse than best, eval -107   rnbqk1nr/ppp2ppp/4p3/3pP3/1b1P4/2N5/PPP2PPP/R1BQKBNR b KQkq -
+  f4       played   26x,   58cp worse than best, eval -25   rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -
+  Nf6      played   26x,   42cp worse than best, eval -68   rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq -
+  Nf3      played   26x,   45cp worse than best, eval +21   rnbqkb1r/pp1ppppp/5n2/2p5/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -
+  Nc6      played   26x,   48cp worse than best, eval -100   r1b2rk1/2q1bppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPBN1PP1/R1BQR1K1 b - -
+  c5       played   25x,   75cp worse than best, eval -93   rnbqkb1r/pppp1ppp/4pn2/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq -
+  Ne4      played   25x,   38cp worse than best, eval -50   rnbqk2r/ppp2ppp/4pn2/3p4/2PP4/P1Q5/1P2PPPP/R1B1KBNR b KQkq -
+  f5       played   24x,   40cp worse than best, eval -55   rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq -
+  Bg7      played   24x,   53cp worse than best, eval -70   rnbqkbnr/pppppp1p/6p1/8/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq -
+  c5       played   23x,   75cp worse than best, eval -97   rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -
+  Nc3      played   23x,   42cp worse than best, eval +18   rnbqkb1r/pppppppp/5n2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  e3       played   23x,   41cp worse than best, eval +19   rnbqkb1r/pp1p1ppp/4pn2/2p5/2PP4/5N2/PP2PPPP/RNBQKB1R w KQkq -
+  d4       played   22x,   44cp worse than best, eval +0   rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -
+  Bf4      played   20x,   43cp worse than best, eval +10   rnbqkb1r/pppppp1p/5np1/8/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq -
+  h6       played   20x,   44cp worse than best, eval -30   rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/5N2/PP2PPPP/RN1QKB1R b KQkq -
+  g3       played   20x,   46cp worse than best, eval +7   r1b1kbnr/ppqp1ppp/2n1p3/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq -
+  Nc3      played   18x,   38cp worse than best, eval -9   rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -
