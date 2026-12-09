@@ -84,6 +84,12 @@ var Stockfih = (function () {
   const ROOK_OPEN_FILE = 25, ROOK_SEMI_OPEN_FILE = 12, TEMPO = 12;
   const fdiv = (a, b) => Math.floor(a / b);
   const wCnt = new Int8Array(8), bCnt = new Int8Array(8), wMin = new Int8Array(8), bMax = new Int8Array(8);
+  const wMax = new Int8Array(8), bMin = new Int8Array(8);
+  // King safety (middlegame only), from pawns alone so it lives in the pawn cache: for each file the king
+  // could stand on (back rank), the pawn shield on that file and its neighbours, and enemy pawns storming them.
+  // Index = distance of the pawn from the king's back rank (1 = 2nd rank). 0 / 8 = no pawn.
+  const KS = (typeof STOCKFIH_KS !== 'undefined') ? STOCKFIH_KS : { shield: [-30, 0, -12, -22, -30, -30, -30, -30], storm: [0, 0, -30, -18, -8, 0, 0, 0], blocked: [0, 0, -12, -8, -4, 0, 0, 0] };
+  const KS_SHIELD = KS.shield, KS_STORM = KS.storm, KS_BLOCKED = KS.blocked;
 
 
   // ---------------------------------------------------------------- board
@@ -363,13 +369,26 @@ var Stockfih = (function () {
   const PT_BITS = 15, PT_SIZE = 1 << PT_BITS;
   const pK0 = new Uint32Array(PT_SIZE), pK1 = new Uint32Array(PT_SIZE), pMg = new Int16Array(PT_SIZE), pEg = new Int16Array(PT_SIZE);
   const pWF = new Uint8Array(PT_SIZE), pBF = new Uint8Array(PT_SIZE), pOk = new Uint8Array(PT_SIZE);
+  const pKS = new Int16Array(PT_SIZE * 16);  // [entry*16 + colour*8 + king file]
   function pawnProbe(b) {
     const i = b.ph0 & (PT_SIZE - 1);
     if (pOk[i] && pK0[i] === b.ph0 && pK1[i] === b.ph1) return i;
-    wCnt.fill(0); bCnt.fill(0); wMin.fill(8); bMax.fill(-1);
+    wCnt.fill(0); bCnt.fill(0); wMin.fill(8); bMax.fill(-1); wMax.fill(-1); bMin.fill(8);
     const pl = b.plist, cw = PAWN + 6, cb = -PAWN + 6, nw = b.pcount[cw], nb = b.pcount[cb];
-    for (let k = 0; k < nw; k++) { const s = pl[cw * 16 + k], f = s & 7, r = s >> 3; wCnt[f]++; if (r < wMin[f]) wMin[f] = r; }
-    for (let k = 0; k < nb; k++) { const s = pl[cb * 16 + k], f = s & 7, r = s >> 3; bCnt[f]++; if (r > bMax[f]) bMax[f] = r; }
+    for (let k = 0; k < nw; k++) { const s = pl[cw * 16 + k], f = s & 7, r = s >> 3; wCnt[f]++; if (r < wMin[f]) wMin[f] = r; if (r > wMax[f]) wMax[f] = r; }
+    for (let k = 0; k < nb; k++) { const s = pl[cb * 16 + k], f = s & 7, r = s >> 3; bCnt[f]++; if (r > bMax[f]) bMax[f] = r; if (r < bMin[f]) bMin[f] = r; }
+    for (let kf = 0; kf < 8; kf++) {
+      let w = 0, bl = 0;
+      for (let f = kf > 0 ? kf - 1 : 0; f <= (kf < 7 ? kf + 1 : 7); f++) {
+        // white king on the 1st rank: own shield = lowest white pawn, storm = most advanced black pawn
+        const ws = wMin[f] & 7, bs = bMin[f] & 7;
+        w += KS_SHIELD[ws] + (bs && ws === bs - 1 ? KS_BLOCKED[bs] : KS_STORM[bs]);
+        // black king on the 8th rank, mirrored
+        const bsh = (7 - bMax[f]) & 7, wst = (7 - wMax[f]) & 7;
+        bl += KS_SHIELD[bsh] + (wst && bsh === wst - 1 ? KS_BLOCKED[wst] : KS_STORM[wst]);
+      }
+      pKS[i * 16 + kf] = w; pKS[i * 16 + 8 + kf] = bl;
+    }
     let mg = 0, eg = 0, wf = 0, bf = 0;
     for (let f = 0; f < 8; f++) {
       if (wCnt[f]) wf |= 1 << f;
@@ -399,6 +418,39 @@ var Stockfih = (function () {
     return i;
   }
 
+  // King danger (same as kingDanger in wasm/engine.c): enemy knights/bishops/rooks/queens hitting the king
+  // and the squares around it, only while the attacker still has a queen.
+  const KD_WT = [0, 0, 2, 2, 3, 5];
+  function slideHits(sq, s, z) {  // does a slider on s reach z along a straight line with nothing in between?
+    const df = (z & 7) - (s & 7), dr = (z >> 3) - (s >> 3);
+    const sf = Math.sign(df), sr = Math.sign(dr), n = Math.max(Math.abs(df), Math.abs(dr));
+    for (let i = 1, t = s + sr * 8 + sf; i < n; i++, t += sr * 8 + sf) if (sq[t]) return false;
+    return true;
+  }
+  function kingDanger(b, us) {
+    const sg = us === 0 ? -1 : 1, pc = b.pcount, pl = b.plist, sq = b.sq;
+    if (!pc[sg * QUEEN + 6]) return 0;
+    const k = b.king[us], kf = k & 7, kr = k >> 3;
+    let n = 0, w = 0;
+    for (let p = KNIGHT; p <= QUEEN; p++) {
+      const c = sg * p + 6;
+      for (let j = 0; j < pc[c]; j++) {
+        const s = pl[c * 16 + j], f = s & 7, r = s >> 3; let hits = 0;
+        for (let zr = Math.max(0, kr - 1); zr <= Math.min(7, kr + 1); zr++) for (let zf = Math.max(0, kf - 1); zf <= Math.min(7, kf + 1); zf++) {
+          const z = zr * 8 + zf; if (z === s) continue;
+          const df = Math.abs(zf - f), dr = Math.abs(zr - r);
+          if (p === KNIGHT) { if (df * dr === 2) hits++; continue; }
+          const diag = df === dr, line = df === 0 || dr === 0;
+          if (((diag && p !== ROOK) || (line && p !== BISHOP)) && slideHits(sq, s, z)) hits++;
+        }
+        if (hits) { n++; w += KD_WT[p] * hits; }
+      }
+    }
+    if (n < 2) return 0;
+    const pen = w * w;
+    return pen > 600 ? 600 : pen;
+  }
+
   function evaluate(b) {
     let mg = b.mg, eg = b.eg, phase = b.phase;
     const pc = b.pcount, pl = b.plist;
@@ -407,6 +459,10 @@ var Stockfih = (function () {
     const pi = pawnProbe(b);
     mg += pMg[pi]; eg += pEg[pi];
     const wf = pWF[pi], bf = pBF[pi], all = wf | bf;
+    const wk = b.king[0], bk = b.king[1];
+    if (wk < 16) mg += pKS[pi * 16 + (wk & 7)];
+    if (bk >= 48) mg -= pKS[pi * 16 + 8 + (bk & 7)];
+    mg += kingDanger(b, 1) - kingDanger(b, 0);
     for (let k = 0, c = ROOK + 6; k < pc[c]; k++) { const bit = 1 << (pl[c * 16 + k] & 7); if (!(all & bit)) mg += ROOK_OPEN_FILE; else if (!(wf & bit)) mg += ROOK_SEMI_OPEN_FILE; }
     for (let k = 0, c = -ROOK + 6; k < pc[c]; k++) { const bit = 1 << (pl[c * 16 + k] & 7); if (!(all & bit)) mg -= ROOK_OPEN_FILE; else if (!(bf & bit)) mg -= ROOK_SEMI_OPEN_FILE; }
     if (phase > MAX_PHASE) phase = MAX_PHASE;

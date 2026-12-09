@@ -2,7 +2,7 @@
 // Engine-vs-engine match: JS engine (web/engine.js) and/or the WASM core, single or multi-threaded.
 //   node wasm/match.js --a wasm --b js --openings 8moves.epd --games 200 --movetime 100 --concurrency 4
 //   node wasm/match.js --a wasm:4 --b wasm:1 --games 100 --movetime 200 --concurrency 1
-// Engine spec: js | js:path/to/engine.js | wasm[:threads]. --neta/--netb (or --net for both) load an NNUE file into a WASM side. Every opening is played twice with colours swapped.
+// Engine spec: js | js:path/to/engine.js | wasm[:threads] | wasmfile:path/to/other.wasm (one thread). --neta/--netb (or --net for both) load an NNUE file into a WASM side. Every opening is played twice with colours swapped.
 const fs = require('fs'), path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const ROOT = path.join(__dirname, '..');
@@ -55,10 +55,10 @@ if (isMainThread) {
       const se = new S.Searcher(+(a.ttbits || 20));
       return { S, newGame: () => se.newGame(), search: (b, lim) => se.search(opt ? replay(S, b) : b, lim) };
     }
-    const threads = +(opt || 1);
+    const threads = kind === 'wasmfile' ? 1 : +(opt || 1);
     if (threads === 1) {
       const W = require('./stockfih-wasm.js');
-      const e = await W.create(fs.readFileSync(path.join(__dirname, 'stockfih.wasm')), { ttBits: +(a.ttbits || 20) });
+      const e = await W.create(fs.readFileSync(kind === 'wasmfile' ? path.resolve(opt) : path.join(__dirname, 'stockfih.wasm')), { ttBits: +(a.ttbits || 20) });
       if (net) e.loadNet(fs.readFileSync(net));
       return { newGame: () => e.newGame(), search: (b, lim) => e.search(b, lim) };
     }

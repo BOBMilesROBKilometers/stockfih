@@ -1,35 +1,35 @@
-# Temporary (run 3): downloads Stockfihbot's Lichess games and commits them to this branch for analysis.
+# Downloads Stockfihbot's Lichess games (cloud Claude sessions can't reach lichess.org) and commits them
+# to the bot-games branch as games/stockfihbot.pgn. Start it from the Actions tab: "Export bot games".
+# Then analyse with: python3 data/analyze_losses.py stockfihbot.pgn
 name: Export bot games
 on:
-  push:
-    branches: [claude/project-thread-irmd64]
-    paths: [.github/workflows/export-games.yml]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Lichess bot"]
+    types: [completed]
 permissions:
   contents: write
 jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - name: Download games
         run: |
-          mkdir -p analysis/lichess
-          curl -sS -i "https://lichess.org/api/user/Stockfihbot" | head -20 || true
-          curl -sS -H "Accept: application/x-chess-pgn" -A "stockfih-analysis" \
-            "https://lichess.org/api/games/user/Stockfihbot?clocks=true&opening=true&ongoing=true&finished=true" \
-            -o analysis/lichess/stockfihbot_games.pgn -w "user export HTTP %{http_code}\n" || true
-          head -c 300 analysis/lichess/stockfihbot_games.pgn; echo
-          if ! grep -q '^\[Event ' analysis/lichess/stockfihbot_games.pgn; then
-            curl -sS -X POST -H "Accept: application/x-chess-pgn" -A "stockfih-analysis" \
-              --data "MWsEG4F5,C459Vlqx,xIPY9N6M,wRuRxUQ6,4IlxpZp1" \
-              "https://lichess.org/api/games/export/_ids?clocks=true&opening=true&ongoing=true&finished=true" \
-              -o analysis/lichess/stockfihbot_games.pgn -w "ids export HTTP %{http_code}\n"
-          fi
-          grep -c '^\[Event ' analysis/lichess/stockfihbot_games.pgn
-      - name: Commit
+          curl -sS -H "Accept: application/x-chess-pgn" -A "stockfih-export" \
+            "https://lichess.org/api/games/user/Stockfihbot?clocks=true&opening=true" \
+            -o stockfihbot.pgn -w "HTTP %{http_code}\n"
+          grep -c '^\[Event ' stockfihbot.pgn
+      - name: Commit to bot-games branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          git init -q repo && cd repo
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add -f analysis/lichess/stockfihbot_games.pgn
-          git commit -m "Add Stockfihbot Lichess games [skip ci]" || exit 0
-          git push
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin bot-games; then git checkout -q FETCH_HEAD; fi
+          git checkout -q -B bot-games
+          mkdir -p games && cp ../stockfihbot.pgn games/stockfihbot.pgn
+          git add games/stockfihbot.pgn
+          git commit -qm "Stockfihbot games $(date -u +%F\ %H:%M)" || { echo "No new games"; exit 0; }
+          git push -q origin bot-games
