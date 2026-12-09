@@ -124,7 +124,7 @@ function allot(g) {
   const white = board.side === 0;
   const left = white ? g.wtime : g.btime, inc = (white ? g.winc : g.binc) || 0;
   if (left === undefined) return {};  // no clock given
-  return (process.env.STOCKFIH_TM === 'old' ? TM.allotOld : TM.allot)({ left, inc, movestogo: g.movestogo || 0, overhead: opts.overhead });
+  return (process.env.STOCKFIH_TM === 'old' ? TM.allotOld : TM.allot)({ left, inc, movestogo: g.movestogo || 0, overhead: opts.overhead, moveNo: +board.fen().split(' ')[5] || 20 });
 }
 
 async function go(tokens) {

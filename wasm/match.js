@@ -94,7 +94,7 @@ if (isMainThread) {
         if (r) { result = r === 'checkmate' ? (b.side === 0 ? '0-1' : '1-0') : '1/2-1/2'; break; }
         const aToMove = (b.side === 0) === aWhite;
         const side = aToMove ? 'a' : 'b';
-        const lim = clock ? (aToMove ? tmA : tmB)({ left: clock[side], inc: tc[1], overhead: +(a.overhead || 30) }) : limits;
+        const lim = clock ? (aToMove ? tmA : tmB)({ left: clock[side], inc: tc[1], overhead: +(a.overhead || 30), moveNo: +b.fen().split(' ')[5] || 20 }) : limits;
         const t0 = Date.now();
         const res = await (aToMove ? A : B).search(b, lim);
         if (clock) {
