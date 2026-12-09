@@ -16,3 +16,5 @@ data/analysis/*.jsonl
 web/index.html
 # Endgame tables are generated (node web/build_tables.js, ~7 min, 43 MB)
 web/tb/
+data/romantic/tree.json
+data/romantic/evals.jsonl

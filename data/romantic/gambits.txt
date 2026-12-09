@@ -1,0 +1,26 @@
+Gambit                                     games  score  SF cp   best  best move
+King's Gambit                                518    55%    -41    +32  Nf3
+King's Gambit Accepted, Kieseritzky          105    56%    -98    -71  Nc3
+King's Gambit Accepted, Muzio                 37    57%   -107   -105  Ne5
+King's Gambit Accepted, Bishop's Gambit      126    43%    -41    -28  Nf3
+Falkbeer Countergambit                        56    42%    +35    +35  d5
+Evans Gambit                                 311    60%     -8    +21  d3
+Scotch Gambit                                 52    52%    +16    +34  Nxd4
+Danish / Goring Gambit                        34    65%    -37     -1  Nf3
+Two Knights, Ng5                              35    37%     +1    +18  d3
+Two Knights, Max Lange                        14    68%    +16    +16  e5
+Vienna Gambit                                 62    68%    -20    +10  Nf3
+Vienna, Steinitz Gambit                       13    77%    -54    -54  d4
+Center Game / Center Gambit                    3    83%    -44     -1  Nf3
+Latvian Gambit                                 7    64%   -125    -34  Nc6
+Elephant Gambit                                3    33%   -103    -34  Nc6
+Smith-Morra Gambit                             0      -      -     +1  Nf3
+Marshall Attack                                2    50%      -      -
+Albin Countergambit                           40    34%    -68    -23  c6
+Queen's Gambit                               572    60%    +29    +29  c4
+From's Gambit                                 15    70%     +3    +30  d5
+Staunton Gambit                               23    61%    +15    +69  Bg5
+Blackmar Gambit                                0      -      -    +29  c4
+
+score: the gambiteer's result in these games. SF cp: Stockfish 16 (depth 15) on the gambit move, for the side
+playing it, among the moves these players chose in that position (positions played 4+ times only).
