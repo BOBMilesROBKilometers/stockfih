@@ -410,7 +410,7 @@ struct Thread {
   i32 mb[(MAX_PLY + 2) * MB], sb[(MAX_PLY + 2) * MB], quiets[(MAX_PLY + 2) * MB];
   u32 keyStack[2 * (UNDO + MAX_PLY + 8)]; i32 ks;
   PawnEntry pawns[PT_SIZE];
-  double nodes, start, softDeadline, hardDeadline, nodeLimit;
+  double nodes, start, softDeadline, hardDeadline, nodeLimit, softTime;
   i32 seldepth, stopped, rootBest, rootBestScore, rootSafe, id, reportInfo;
   i32 pvBuf[MAX_PLY];
   // results of the last search
@@ -811,6 +811,20 @@ static void nnPerft(Board *b, int depth) {
 }
 EXPORT(nn_perft_check) double nn_perft_check(Thread *th, int depth) { nnBad = 0; nnPerft(&th->b, depth); return nnBad; }
 
+// Time management after each finished iteration of a clock search: same formula as timeFactor in engine.js.
+typedef struct { i32 prevBest, prevScore, stable; double changes; } TimeMan;
+static double timeFactor(TimeMan *tm, int depth, i32 move, i32 score) {
+  if (depth >= 2 && move != tm->prevBest) { tm->changes += 1; tm->stable = 0; } else tm->stable++;
+  double fall = depth >= 2 ? (double)imax(0, imin(250, tm->prevScore - score)) : 0;
+  double f = (1 + tm->changes) * (1 + fall / 200) * (tm->stable >= 6 ? 0.65 : tm->stable >= 3 ? 0.85 : 1);
+  f = f < 0.35 ? 0.35 : f > 3 ? 3 : f;
+  tm->changes *= 0.5; tm->prevBest = move; tm->prevScore = score;
+  return f;
+}
+// Soft time (ms) for the next search on this thread: a clock search where movetime is the hard cap.
+// 0 (the default) = movetime is a fixed budget. search() clears it, so set it before every search.
+EXPORT(set_soft) void set_soft(Thread *th, double soft) { th->softTime = soft; }
+
 // Iterative deepening, same control flow as Searcher.search in engine.js.
 // movetime/nodes 0 = unlimited. helper != 0 marks a Lazy SMP helper (no info output, never stops the others).
 EXPORT(search) i32 search(Thread *th, double movetime, i32 maxDepthIn, double nodes, i32 helper) {
@@ -819,6 +833,9 @@ EXPORT(search) i32 search(Thread *th, double movetime, i32 maxDepthIn, double no
   double mt = movetime > 0 ? (movetime - 20 > 1 ? movetime - 20 : 1) : 0;
   th->softDeadline = mt ? th->start + mt : 0; th->hardDeadline = mt ? th->start + mt : 0;
   th->nodeLimit = nodes;
+  double soft = mt && th->softTime > 0 ? (th->softTime < mt ? th->softTime : mt) : 0;
+  th->softTime = 0;
+  TimeMan tm = {0, 0, 0, 0};
   int maxDepth = maxDepthIn ? maxDepthIn : MAX_PLY - 1;
   for (int c = 0; c < 2; c++) for (int i = 0; i < 4096; i++) th->history[c][i] >>= 3;
   memset(th->killers, 0, sizeof th->killers);
@@ -856,7 +873,8 @@ EXPORT(search) i32 search(Thread *th, double movetime, i32 maxDepthIn, double no
       host_info(depth, th->seldepth, bestScore, th->nodes, now - th->start, th->pvBuf, npv);
     }
     if (iabs(bestScore) >= MATE_BOUND && !maxDepthIn && MATE - iabs(bestScore) <= depth) break;
-    if (th->softDeadline != 0 && host_now() > th->start + (th->softDeadline - th->start) * 0.6) break;
+    if (soft) { if (host_now() - th->start > soft * timeFactor(&tm, depth, bestMove, bestScore) * 0.6) break; }
+    else if (th->softDeadline != 0 && host_now() > th->start + (th->softDeadline - th->start) * 0.6) break;
   }
   if (!helper) *sharedStop = 1;  // main thread done: tell helpers to stop
   th->bestMove = bestMove; th->bestScore = bestScore;
