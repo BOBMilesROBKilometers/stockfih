@@ -29,3 +29,13 @@ Settings (time controls, matchmaking, resign/draw rules) are in `config.template
 lichess-bot starts `lichess/engine`, a tiny script whose last line picks the engine. It defaults to
 `node uci.js`, which loads `web/engine.js`. To use a newer engine, either replace `web/engine.js`, or edit that
 last line (examples are in the script), then restart the bot. Anything that speaks UCI works.
+
+## Running on GitHub instead of a Mac
+
+The `Lichess bot` workflow (`.github/workflows/lichess-bot.yml`) plays for up to 5.5 hours per run on GitHub's servers.
+
+1. Repo **Settings > Secrets and variables > Actions > New repository secret**: name `LICHESS_BOT_TOKEN`, value = the token.
+2. **Actions > Lichess bot > Run workflow**, choose the hours. The first run turns the account into a BOT account.
+
+The workflow only works once it is on the default branch (main). The bot log is saved as a run artifact.
+GitHub Actions is meant for build and test jobs, not always-on servers, so use it for sessions now and then; a Mac or a small server is the long-term home.

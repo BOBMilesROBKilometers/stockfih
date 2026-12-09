@@ -7,9 +7,12 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 BOT_HOME="${STOCKFIH_BOT_HOME:-$HOME/Documents/stockfih-bot}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 TOKEN_FILE="$HOME/.stockfih-lichess-token"
-[ -f "$TOKEN_FILE" ] || { echo "No token yet: run lichess/save-token.sh first."; exit 1; }
+if [ -z "${LICHESS_BOT_TOKEN:-}" ]; then   # GitHub Actions passes it in the environment instead
+  [ -f "$TOKEN_FILE" ] || { echo "No token yet: run lichess/save-token.sh first."; exit 1; }
+  LICHESS_BOT_TOKEN="$(tr -d '[:space:]' < "$TOKEN_FILE")"
+fi
+export LICHESS_BOT_TOKEN
 [ -f "$BOT_HOME/lichess-bot/config.yml" ] || { echo "Not set up yet: run lichess/setup.sh first."; exit 1; }
-export LICHESS_BOT_TOKEN="$(tr -d '[:space:]' < "$TOKEN_FILE")"
 cd "$BOT_HOME/lichess-bot"
 mkdir -p "$BOT_HOME/logs"
 ARGS=(--logfile "$BOT_HOME/logs/bot.log")
