@@ -19,9 +19,9 @@ engine:
     max_depth: 8
     normalization: "none"
   draw_or_resign:
-    resign_enabled: true
+    resign_enabled: false           # William: never resign, always play on
     resign_score: -1000
-    resign_for_egtb_minus_two: true
+    resign_for_egtb_minus_two: false
     resign_moves: 5
     offer_draw_enabled: true
     offer_draw_score: 0
