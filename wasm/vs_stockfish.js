@@ -21,17 +21,18 @@ class UciEngine {
   async init(elo) {
     this.send('uci'); await this.wait(/^uciok/);
     this.send('setoption name Threads value 1'); this.send('setoption name Hash value 64');
-    this.send('setoption name UCI_LimitStrength value true'); this.send(`setoption name UCI_Elo value ${elo}`);
+    if (String(elo).startsWith('skill')) this.send(`setoption name Skill Level value ${String(elo).slice(5)}`);
+    else { this.send('setoption name UCI_LimitStrength value true'); this.send(`setoption name UCI_Elo value ${elo}`); }
     this.send('isready'); await this.wait(/^readyok/);
   }
-  async go(fen, moves, ms) { this.send(`position fen ${fen}${moves.length ? ' moves ' + moves.join(' ') : ''}`); this.send(`go movetime ${ms}`); return (await this.wait(/^bestmove/)).split(/\s+/)[1]; }
+  async go(fen, moves, ms) { this.send(`position fen ${fen}${moves.length ? ' moves ' + moves.join(' ') : ''}`); this.send(process.env.SF_NODES ? `go nodes ${process.env.SF_NODES}` : `go movetime ${ms}`); return (await this.wait(/^bestmove/)).split(/\s+/)[1]; }
   quit() { this.send('quit'); }
 }
 
 if (isMainThread) {
   const args = {};
   for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
-  const levels = (args.levels || '2400,2600,2800').split(',').map(Number), per = +(args.games || 20), conc = +(args.concurrency || 3);
+  const levels = (args.levels || '2400,2600,2800').split(',').map(x => /^\d+$/.test(x) ? +x : x), per = +(args.games || 20), conc = +(args.concurrency || 3);
   const lines = args.openings === 'startpos' ? ['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'] : fs.readFileSync(args.openings || '/tmp/8moves.epd', 'utf8').split('\n').filter(Boolean);
   let s = +(args.seed || 11);
   const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
@@ -40,9 +41,9 @@ if (isMainThread) {
   const res = {}; let next = 0, done = 0; const pgns = [];
   function summary() {
     const games = [];
-    for (const e in res) for (const r of res[e]) games.push([+e, r]);
+    for (const e in res) if (/^\d+$/.test(e)) for (const r of res[e]) games.push([+e, r]);
     const ll = R => games.reduce((a, [e, r]) => { const p = 1 / (1 + 10 ** ((e - R) / 400)); return a + r * Math.log(p) + (1 - r) * Math.log(1 - p); }, 0);
-    let best = 0, bl = -Infinity; for (let R = 1500; R <= 3500; R++) { const v = ll(R); if (v > bl) { bl = v; best = R; } }
+    let best = 0, bl = -Infinity; for (let R = 800; R <= 3500; R++) { const v = ll(R); if (v > bl) { bl = v; best = R; } }
     let lo = best, hi = best; while (lo > 1000 && ll(lo) > bl - 1.92) lo--; while (hi < 4000 && ll(hi) > bl - 1.92) hi++;
     for (const e of levels) if (res[e]) { const a = res[e]; console.log(`  vs SF ${e}: ${a.reduce((x, y) => x + y, 0)}/${a.length}`); }
     console.log(`${args.engine || 'wasm:1'} @ ${args.movetime || 1000}ms: ${games.length} games, rating ${best} (95% ${lo}-${hi})`);
@@ -65,7 +66,7 @@ if (isMainThread) {
     const [kind, opt] = (a.engine || 'wasm:1').split(':'), threads = kind === 'wasmfile' ? 1 : +(opt || 1);
     let eng;
     if (kind === 'js') { const se = new JS.Searcher(20); eng = { newGame: () => se.newGame(), search: (b, l) => se.search(b, l) }; }
-    else if (kind === 'wasmfile' || threads === 1) { const e = await require('./stockfih-wasm.js').create(fs.readFileSync(kind === 'wasmfile' ? path.resolve(opt) : path.join(__dirname, 'stockfih.wasm')), { ttBits: 22 }); eng = e; }
+    else if (kind === 'wasmfile' || threads === 1) { const e = await require('./stockfih-wasm.js').create(fs.readFileSync(kind === 'wasmfile' ? path.resolve(opt) : path.join(__dirname, 'stockfih.wasm')), { ttBits: 22 }); if (a.net) e.loadNet(fs.readFileSync(a.net)); eng = e; }
     else {
       const pool = await require('./smp.js').create({ wasm: fs.readFileSync(path.join(__dirname, 'stockfih-mt.wasm')), threads, ttBits: 22, spawn: () => new Worker(path.join(__dirname, 'smp-worker.js')) });
       eng = { newGame: () => pool.newGame(), search: (b, l) => pool.search(b, l), quit: () => pool.terminate() };
@@ -81,7 +82,7 @@ if (isMainThread) {
         if (r) { result = r === 'checkmate' ? (b.side === 0 ? '0-1' : '1-0') : '1/2-1/2'; break; }
         const ours = (b.side === 0) === job.white;
         const bm = ours && +a.book ? self.StockfihBook.pick(b) : 0;
-        const u = bm ? JS.uci(bm) : ours ? JS.uci((await eng.search(b, { movetime: ms })).move) : await sf.go(job.fen, ucis, ms);
+        const u = bm ? JS.uci(bm) : ours ? JS.uci((await eng.search(b, { movetime: ms })).move) : await sf.go(job.fen, ucis, +(a.sfms || ms));
         const m = b.legal().find(x => JS.uci(x) === u);
         if (!m) { result = b.side === 0 ? '0-1' : '1-0'; break; }
         sans.push(b.san(m)); b.play(m); ucis.push(u);
