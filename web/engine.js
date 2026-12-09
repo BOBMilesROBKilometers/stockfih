@@ -481,7 +481,9 @@ var Stockfih = (function () {
           if (e !== STOP) throw e;
           while (b.sp) { if (b.uMove[b.sp - 1]) b.unmake(); else b.unmakeNull(); }
           this.ks = ks0;
-          if (this.rootBest && this.rootBestScore > -INF && depth > 1) bestMove = this.rootBest;
+          // Only trust a move from the unfinished iteration if it actually raised alpha: fail-low
+          // scores of different moves are upper bounds and cannot be compared with each other.
+          if (this.rootSafe && depth > 1) bestMove = this.rootSafe;
           break;
         }
         bestMove = this.rootBest; bestScore = score;
@@ -537,7 +539,7 @@ var Stockfih = (function () {
       if (bi !== i) { const m = mb[i]; mb[i] = mb[bi]; mb[bi] = m; sb[bi] = sb[i]; sb[i] = bs; }
     }
     root(b, depth, alpha, beta) {
-      this.rootBest = 0; this.rootBestScore = -INF;
+      this.rootBest = 0; this.rootBestScore = -INF; this.rootSafe = 0;
       const ti = this.ttGet(b), ttMove = ti >= 0 ? this.ttMove[ti] : 0;
       this.keyStack[this.ks++] = b.h0; this.keyStack[this.ks++] = b.h1;
       let best = -INF; const orig = alpha;
@@ -556,7 +558,7 @@ var Stockfih = (function () {
         }
         b.unmake();
         if (score > best) { best = score; this.rootBest = m; this.rootBestScore = score; }
-        if (score > alpha) alpha = score;
+        if (score > alpha) { alpha = score; this.rootSafe = m; }
         if (alpha >= beta) break;
       }
       this.ks -= 2;
