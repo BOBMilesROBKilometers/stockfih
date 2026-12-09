@@ -1,6 +1,6 @@
 # Self-play training for Stockfih's neural network, once a day (about 1.5 hours on GitHub's servers).
 # Each run: the current net plays itself, Stockfish labels the new positions, a new net is trained on the
-# newest 10M self-play positions plus 6M grandmaster positions (gm.txt.gz in the same release), and it plays
+# newest 10M self-play positions plus ~17M grandmaster positions (gm.txt.gz in the same release), and it plays
 # 400 games against the current net. If it is clearly stronger, it is
 # committed to main as web/stockfih.nnue (the Lichess bot uses it on its next start). The training data
 # lives in the "nnue-data" release (data.txt.gz) and grows each run.
@@ -54,8 +54,8 @@ jobs:
             gunzip "$WORK/data.txt.gz"
           fi
           wc -l "$WORK/data.txt" || true
-      # 6M grandmaster positions, labelled the same way, always part of the training set. Built once
-      # (about an hour: download 2400+ games, keep quiet positions, label) and then kept in the release.
+      # ~17M grandmaster positions, labelled the same way, always part of the training set. Built once
+      # (1-2 hours: download 2400+ games, keep quiet positions, label) and then kept in the release.
       - name: Grandmaster positions
         env:
           STOCKFISH: /usr/games/stockfish

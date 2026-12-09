@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build the labelled grandmaster set for the NNUE: games where both players are 2400+ (github.com/rozim/ChessData
 # mega2400_part_*.pgn: KingBase, TWIC and more), quiet positions only, labelled with Stockfish's static eval.
-#   WORK=work PARTS=14 POSITIONS=6000000 train/nnue/build_gm_data.sh   -> $WORK/gm.txt  (FEN|cp|result|-)
+#   WORK=work PARTS=33 POSITIONS=17000000 train/nnue/build_gm_data.sh   -> $WORK/gm.txt  (FEN|cp|result|-)
 # Run by the self-play workflow once (it keeps the result in the nnue-data release as gm.txt.gz).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-WORK=${WORK:-work}; P=${PROCS:-$(nproc)}; PARTS=${PARTS:-14}; POSITIONS=${POSITIONS:-6000000}
+WORK=${WORK:-work}; P=${PROCS:-$(nproc)}; PARTS=${PARTS:-33}; POSITIONS=${POSITIONS:-17000000}
 STOCKFISH=${STOCKFISH:-$(command -v stockfish || echo /usr/games/stockfish)}
 N=train/nnue; G="$WORK/gm_build"; mkdir -p "$G/pgn" "$G/pos"
 for i in $(seq -f %02g 1 "$PARTS"); do
