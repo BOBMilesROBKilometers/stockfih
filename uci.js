@@ -2,37 +2,64 @@
 // UCI front end for the JavaScript engine (web/engine.js), so it can play in any UCI GUI or on Lichess.
 //   node uci.js                      uses web/engine.js next to this file
 //   STOCKFIH_ENGINE=path/to/engine.js node uci.js   uses another build of the engine
+//   STOCKFIH_ENGINE=wasm node uci.js  uses the WebAssembly core (wasm/), multithreaded (UCI option Threads,
+//                                    default: all CPU cores). web/engine.js still handles the board.
 // The search is synchronous, so "stop" during a search is not seen; time limits end the search instead.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 
-const enginePath = path.resolve(process.env.STOCKFIH_ENGINE || path.join(__dirname, 'web', 'engine.js'));
+const useWasm = /^wasm/i.test(process.env.STOCKFIH_ENGINE || '');
+const enginePath = path.resolve(useWasm || !process.env.STOCKFIH_ENGINE ? path.join(__dirname, 'web', 'engine.js') : process.env.STOCKFIH_ENGINE);
 const src = fs.readFileSync(enginePath, 'utf8');
 const S = new Function('module', src + '\nreturn Stockfih;')({});
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const opts = { hash: 64, overhead: 50 };
+const opts = { hash: 64, overhead: 50, threads: Math.max(1, Math.min(64, (require('os').availableParallelism || (() => require('os').cpus().length))())) };
+let wasm = null;  // WebAssembly searcher (pool of threads), built on first use when useWasm
 let searcher = null;
 let board = new S.Board(START);
 
 const send = s => process.stdout.write(s + '\n');
 
+// Same info line format for both engines.
+function sendInfo(info) {
+  const sc = info.score;
+  let score;
+  if (Math.abs(sc) >= S.MATE_BOUND) {
+    const plies = S.MATE - Math.abs(sc);
+    score = 'mate ' + (sc > 0 ? Math.ceil(plies / 2) : -Math.ceil(plies / 2));
+  } else score = 'cp ' + sc;
+  send(`info depth ${info.depth} seldepth ${info.seldepth} score ${score} nodes ${info.nodes} nps ${info.nps} time ${info.time}` +
+    (info.pv && info.pv.length ? ' pv ' + info.pv.join(' ') : ''));
+}
+
+async function newWasm() {
+  if (wasm) wasm.terminate();
+  const ttBits = Math.max(16, Math.min(26, Math.floor(Math.log2(opts.hash * 1024 * 1024 / 20))));
+  const dir = path.join(__dirname, 'wasm');
+  if (opts.threads > 1) {
+    const { Worker } = require('worker_threads');
+    const pool = await require('./wasm/smp.js').create({ wasm: fs.readFileSync(path.join(dir, 'stockfih-mt.wasm')), threads: opts.threads, ttBits, spawn: () => new Worker(path.join(dir, 'smp-worker.js')) });
+    pool.onInfo = sendInfo;
+    wasm = pool;
+  } else {
+    const e = await require('./wasm/stockfih-wasm.js').create(fs.readFileSync(path.join(dir, 'stockfih.wasm')), { ttBits });
+    e.onInfo = sendInfo;
+    wasm = { newGame: () => e.newGame(), search: async (b, l) => e.search(b, l), terminate() {} };
+  }
+}
+
+// Positions the JS engine should search even when the WASM core is on (the endgame tables live in the
+// JS search, so once tables cover the position this can return true).
+function preferJs(b) { return false; }
+
 function newSearcher() {
   // Hash in MB -> table size. Each entry is about 18 bytes over six typed arrays.
   const entries = Math.max(1 << 16, Math.floor(opts.hash * 1024 * 1024 / 18));
   searcher = new S.Searcher(Math.min(26, Math.floor(Math.log2(entries))));
-  searcher.onInfo = info => {
-    const sc = info.score;
-    let score;
-    if (Math.abs(sc) >= S.MATE_BOUND) {
-      const plies = S.MATE - Math.abs(sc);
-      score = 'mate ' + (sc > 0 ? Math.ceil(plies / 2) : -Math.ceil(plies / 2));
-    } else score = 'cp ' + sc;
-    send(`info depth ${info.depth} seldepth ${info.seldepth} score ${score} nodes ${info.nodes} nps ${info.nps} time ${info.time}` +
-      (info.pv && info.pv.length ? ' pv ' + info.pv.join(' ') : ''));
-  };
+  searcher.onInfo = sendInfo;
 }
 
 function setPosition(tokens) {
@@ -66,7 +93,7 @@ function allot(g) {
   return Math.max(10, Math.floor(t - opts.overhead));
 }
 
-function go(tokens) {
+async function go(tokens) {
   const g = {};
   for (let i = 0; i < tokens.length; i++) {
     const k = tokens[i];
@@ -79,6 +106,12 @@ function go(tokens) {
   if (g.depth) limits.depth = g.depth;
   if (g.nodes) limits.nodes = g.nodes;
   if (!limits.movetime && !limits.depth && !limits.nodes) limits.movetime = 5000;  // "go infinite" or bare "go"
+  if (useWasm && !preferJs(board)) {
+    if (!wasm) await newWasm();
+    const r = await wasm.search(board, limits);
+    send('bestmove ' + (r.move ? S.uci(r.move) : '0000'));
+    return;
+  }
   const r = searcher.search(board, limits);
   send('bestmove ' + (r.move ? S.uci(r.move) : '0000'));
 }
@@ -90,10 +123,14 @@ function setOption(tokens) {
   const value = vi < 0 ? '' : tokens.slice(vi + 1).join(' ');
   if (name === 'hash') { opts.hash = Math.max(1, Math.min(1024, +value || 64)); searcher = null; }
   else if (name === 'move overhead') opts.overhead = Math.max(0, Math.min(5000, +value || 0));
+  else if (name === 'threads') { opts.threads = Math.max(1, Math.min(64, +value || 1)); if (wasm) { wasm.terminate(); wasm = null; } }
+  if (name === 'hash' && wasm) { wasm.terminate(); wasm = null; }
 }
 
 const rl = readline.createInterface({ input: process.stdin, terminal: false });
-rl.on('line', line => {
+let queue = Promise.resolve();
+rl.on('line', line => { queue = queue.then(() => handle(line)).catch(e => send('info string error ' + e.message)); });
+async function handle(line) {
   const tokens = line.trim().split(/\s+/);
   const cmd = tokens.shift();
   switch (cmd) {
@@ -102,15 +139,16 @@ rl.on('line', line => {
       send('id author William');
       send('option name Hash type spin default 64 min 1 max 1024');
       send('option name Move Overhead type spin default 50 min 0 max 5000');
+      if (useWasm) send(`option name Threads type spin default ${opts.threads} min 1 max 64`);
       send('uciok');
       break;
     case 'isready': if (!searcher) newSearcher(); send('readyok'); break;
     case 'setoption': setOption(tokens); break;
-    case 'ucinewgame': if (searcher) searcher.newGame(); board = new S.Board(START); break;
+    case 'ucinewgame': if (searcher) searcher.newGame(); if (wasm) wasm.newGame(); board = new S.Board(START); break;
     case 'position': setPosition(tokens); break;
-    case 'go': go(tokens); break;
+    case 'go': await go(tokens); break;
     case 'd': send(board.fen()); break;
     case 'quit': process.exit(0);
   }
-});
-rl.on('close', () => process.exit(0));
+}
+rl.on('close', () => { queue.then(() => process.exit(0)); });
