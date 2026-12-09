@@ -40,7 +40,7 @@ def pesto_psqt():
     import re, pathlib
     src = (pathlib.Path(__file__).resolve().parents[2] / 'web' / 'engine.js').read_text()
     def tables(name):
-        block = src[src.index(f'let {name} = [null,'):]
+        block = src[src.index(f'{name} = [null,'):]
         rows = re.findall(r'\[([-0-9,\s]+)\]', block[:block.index(']];') + 2])
         return [list(map(int, r.split(','))) for r in rows[:6]]
     mg, eg = tables('MG_PST'), tables('EG_PST')

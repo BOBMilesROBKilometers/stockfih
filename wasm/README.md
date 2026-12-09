@@ -23,7 +23,8 @@ python3 web/build.py          # inline everything into web/index.html (the play 
   one shared `WebAssembly.Memory`, so they share the hash table. Each helper gets its own stack and Thread
   struct; the main thread's move is played. Hash entries carry a checksum, so entries torn by two threads
   writing at once are ignored.
-- `match.js`: engine-vs-engine matches (`js`, `wasm`, `wasm:4`, ...). `vs_stockfish.js`: rating against
+- `match.js`: engine-vs-engine matches (`js`, `wasm`, `wasm:4`, ...); `--tc 10+0.1` plays on a real clock
+  with `timeman.js` (`--tma`/`--tmb old` for the previous fixed budget). `vs_stockfish.js`: rating against
   Stockfish `UCI_Elo` levels.
 
 ## Threads in the browser
