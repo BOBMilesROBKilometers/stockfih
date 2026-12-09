@@ -67,16 +67,28 @@ jobs:
             gzip -c "$WORK/gm.txt" > "$WORK/gm.txt.gz" && gh release upload nnue-data "$WORK/gm.txt.gz" --clobber && rm "$WORK/gm.txt.gz"
           fi
           wc -l "$WORK/gm.txt"
-      - name: Self-play round
+      - name: Self-play and labelling
         env:
           GAMES: ${{ github.event.inputs.games || '6000' }}
           STOCKFISH: /usr/games/stockfish
+          STAGE: data
         run: train/nnue/selfplay_round.sh
+      # Saved before training, so a timeout later in the run never loses the new positions.
       - name: Save training data
         run: |
           gh release view nnue-data >/dev/null 2>&1 || gh release create nnue-data --title "NNUE training data" --notes "Labelled positions for train/nnue (FEN|cp|result|-), updated by the NNUE self-play workflow." --latest=false
           gzip -c "$WORK/data.txt" > "$WORK/data.txt.gz"
           gh release upload nnue-data "$WORK/data.txt.gz" --clobber
+          rm "$WORK/data.txt.gz"
+      # 256-wide net on ~27M positions: 8 epochs keep training near 1.5 h on 4 cores. The step limit
+      # stops a slow run cleanly; the data above is already saved.
+      - name: Train and gate the new net
+        timeout-minutes: 180
+        env:
+          STOCKFISH: /usr/games/stockfish
+          STAGE: train
+          EPOCHS: "8"
+        run: train/nnue/selfplay_round.sh
       - name: Ship the new net if it won
         run: |
           if [ ! -f "$WORK/ship" ]; then echo "New net was not clearly stronger: $(cat "$WORK/gate.txt")"; exit 0; fi
