@@ -1,4 +1,4 @@
-# Temporary: downloads Stockfihbot's Lichess games and commits them to this branch for analysis.
+# Temporary (run 2): downloads Stockfihbot's Lichess games and commits them to this branch for analysis.
 name: Export bot games
 on:
   push:
