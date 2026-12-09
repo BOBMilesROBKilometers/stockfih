@@ -15,8 +15,18 @@ done
 [ -n "$PY" ] || { echo "Python 3.11 or newer is missing. Install it with 'brew install python' or from https://www.python.org/downloads/"; exit 1; }
 echo "Using $PY and node $(node -v)"
 
-if [ -d "$BOT_HOME/lichess-bot/.git" ]; then git -C "$BOT_HOME/lichess-bot" pull --ff-only -q
-else git clone -q --depth 1 https://github.com/lichess-bot-devs/lichess-bot "$BOT_HOME/lichess-bot"; fi
+if [ -f "$BOT_HOME/lichess-bot/lichess-bot.py" ]; then
+  # Already there (GitHub Actions checks it out itself). Try to update, but keep the copy if that fails.
+  git -C "$BOT_HOME/lichess-bot" pull --ff-only -q 2>/dev/null || echo "Using the lichess-bot copy already in place."
+else
+  ok=""
+  for i in 1 2 3 4; do
+    rm -rf "$BOT_HOME/lichess-bot"
+    git clone -q --depth 1 https://github.com/lichess-bot-devs/lichess-bot "$BOT_HOME/lichess-bot" && { ok=1; break; }
+    echo "Download of lichess-bot failed, retrying in $((i * 10)) s..."; sleep $((i * 10))
+  done
+  [ -n "$ok" ] || { echo "Could not download lichess-bot."; exit 1; }
+fi
 [ -d "$BOT_HOME/venv" ] || "$PY" -m venv "$BOT_HOME/venv"
 "$BOT_HOME/venv/bin/pip" install -q --upgrade pip
 "$BOT_HOME/venv/bin/pip" install -q -r "$BOT_HOME/lichess-bot/requirements.txt"
