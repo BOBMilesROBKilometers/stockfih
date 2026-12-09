@@ -5,7 +5,7 @@
 //   node wasm/match.js --a wasm --b wasm --tma new --tmb old --tc 10+0.1 --games 400 --concurrency 3
 // --tc base+inc (seconds) plays on a clock with the time manager in timeman.js (--tma/--tmb: new | old,
 // default new) and the hard cap enforced: a side whose clock runs out loses. Use concurrency below the core count.
-// Engine spec: js | js:path/to/engine.js | wasm[:threads]. --neta/--netb (or --net for both) load an NNUE file into a WASM side. Every opening is played twice with colours swapped.
+// Engine spec: js | js:path/to/engine.js | wasm[:threads] | wasmfile:path/to/other.wasm (one thread). --neta/--netb (or --net for both) load an NNUE file into a WASM side. Every opening is played twice with colours swapped.
 const fs = require('fs'), path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const ROOT = path.join(__dirname, '..');
@@ -62,10 +62,10 @@ if (isMainThread) {
       const se = new S.Searcher(+(a.ttbits || 20));
       return { S, newGame: () => se.newGame(), search: (b, lim) => se.search(opt ? replay(S, b) : b, lim) };
     }
-    const threads = +(opt || 1);
+    const threads = kind === 'wasmfile' ? 1 : +(opt || 1);
     if (threads === 1) {
       const W = require('./stockfih-wasm.js');
-      const e = await W.create(fs.readFileSync(path.join(__dirname, 'stockfih.wasm')), { ttBits: +(a.ttbits || 20) });
+      const e = await W.create(fs.readFileSync(kind === 'wasmfile' ? path.resolve(opt) : path.join(__dirname, 'stockfih.wasm')), { ttBits: +(a.ttbits || 20) });
       if (net) e.loadNet(fs.readFileSync(net));
       return { newGame: () => e.newGame(), search: (b, lim) => e.search(b, lim) };
     }

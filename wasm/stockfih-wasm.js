@@ -60,6 +60,7 @@ var StockfihWasm = (function () {
         sh.net = p; sh.netLen = bytes.length; api.useNet();
         return true;
       },
+      setNetScale(x) { X.set_net_scale(Math.round(x * 128)); },
       useNet() { if (!acc) acc = X.alloc(X.acc_size()); X.set_acc(th, acc); },
       setPosition(fen, hashes) {
         const enc = new TextEncoder().encode(fen + '\0');

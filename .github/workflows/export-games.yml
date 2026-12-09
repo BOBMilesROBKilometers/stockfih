@@ -1,0 +1,35 @@
+# Downloads Stockfihbot's Lichess games (cloud Claude sessions can't reach lichess.org) and commits them
+# to the bot-games branch as games/stockfihbot.pgn. Start it from the Actions tab: "Export bot games".
+# Then analyse with: python3 data/analyze_losses.py stockfihbot.pgn
+name: Export bot games
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Lichess bot"]
+    types: [completed]
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download games
+        run: |
+          curl -sS -H "Accept: application/x-chess-pgn" -A "stockfih-export" \
+            "https://lichess.org/api/games/user/Stockfihbot?clocks=true&opening=true" \
+            -o stockfihbot.pgn -w "HTTP %{http_code}\n"
+          grep -c '^\[Event ' stockfihbot.pgn
+      - name: Commit to bot-games branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q repo && cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin bot-games; then git checkout -q FETCH_HEAD; fi
+          git checkout -q -B bot-games
+          mkdir -p games && cp ../stockfihbot.pgn games/stockfihbot.pgn
+          git add games/stockfihbot.pgn
+          git commit -qm "Stockfihbot games $(date -u +%F\ %H:%M)" || { echo "No new games"; exit 0; }
+          git push -q origin bot-games

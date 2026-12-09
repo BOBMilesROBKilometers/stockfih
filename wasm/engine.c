@@ -111,6 +111,8 @@ static const int PASSED_PAWN_EG[8] = {0, 10, 15, 25, 45, 75, 120, 0};
 #define QB 64
 #define NN_SCALE 400
 static int nnH = 0;           // 0 = no net loaded, use the classical eval
+static int nnHA = 0;          // accumulator lanes: H (SFN1) or H + 8 (SFN2: lane H is a piece-square value in quarter-cp)
+static int nnPsq = 0, nnMul = 128;  // nnMul: output scale in 1/128ths, like setNetScale in engine.js
 static i16 *nnW1, *nnB1, *nnW2; static i32 nnB2;
 
 // ---------------------------------------------------------------- board
@@ -129,7 +131,7 @@ typedef struct {
 static inline i16 *accAt(Board *b, int c) { return b->acc + ((b->sp * 2 + c) * NN_MAXH); }
 static inline void nnAdd(Board *b, int p, int s, int sign) {
   if (!b->acc) return;
-  int pt = p > 0 ? p : -p, white = p > 0, H = nnH;
+  int pt = p > 0 ? p : -p, white = p > 0, H = nnHA;
   int fw = ((white ? 0 : 1) * 6 + pt - 1) * 64 + s, fb = ((white ? 1 : 0) * 6 + pt - 1) * 64 + (s ^ 56);
   i16 *a = accAt(b, 0), *c = accAt(b, 1); const i16 *w = nnW1 + fw * H, *v = nnW1 + fb * H;
   if (sign > 0) { for (int j = 0; j < H; j++) { a[j] += w[j]; c[j] += v[j]; } }
@@ -139,7 +141,7 @@ static inline void nnAdd(Board *b, int p, int s, int sign) {
 // Copy the accumulators of the previous ply (sp - 1) to the new one (sp).
 static inline void accPush(Board *b) {
   i16 *d = accAt(b, 0); const i16 *src = d - 2 * NN_MAXH;
-  for (int j = 0; j < nnH; j++) { d[j] = src[j]; d[NN_MAXH + j] = src[NN_MAXH + j]; }
+  for (int j = 0; j < nnHA; j++) { d[j] = src[j]; d[NN_MAXH + j] = src[NN_MAXH + j]; }
 }
 static void bAdd(Board *b, int p, int s) {
   int c = p + 6;
@@ -202,7 +204,7 @@ static int loadFen(Board *b, const char *fen) {
   int full = 0; while (*p >= '0' && *p <= '9') full = full * 10 + (*p++ - '0');
   b->half = half; b->full = full ? full : 1;
   if (b->acc && nnH) {
-    for (int c = 0; c < 2; c++) { i16 *a = accAt(b, c); for (int j = 0; j < nnH; j++) a[j] = nnB1[j]; }
+    for (int c = 0; c < 2; c++) { i16 *a = accAt(b, c); for (int j = 0; j < nnHA; j++) a[j] = nnB1[j]; }
   }
   for (int s = 0; s < 64; s++) if (init[s]) bAdd(b, init[s], s);
   u32 a = b->h0 ^ ZC0[b->castle], c = b->h1 ^ ZC1[b->castle];
@@ -371,6 +373,8 @@ static int nnEvaluate(const Board *b) {
   // trunc((sum/QA + B2) * SCALE / (QA*QB)) computed in float64 like the JS reference
   double v = ((double)sum / QA + nnB2) * NN_SCALE / (QA * QB);
   int e = (int)v;  // C cast truncates toward zero, same as Math.trunc
+  if (nnPsq) e += (us[H] - them[H]) >> 2;
+  e = (e * nnMul) >> 7;
   return e > 20000 ? 20000 : e < -20000 ? -20000 : e;
 }
 
@@ -764,11 +768,14 @@ EXPORT(clear_thread) void clear_thread(Thread *th) { memset(th->history, 0, size
 EXPORT(set_net) int set_net(u32 ptr, u32 len) {
   if (!ptr) { nnH = 0; return 1; }
   const u8 *p = (const u8 *)ptr; u32 magic = p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24, H = p[4] | p[5] << 8 | p[6] << 16 | (u32)p[7] << 24;
-  if (magic != 0x314E4653u || H == 0 || H > NN_MAXH || len != 8 + 2 * (768 * H + H + 2 * H) + 4) return 0;
-  nnW1 = (i16 *)(p + 8); nnB1 = nnW1 + 768 * H; nnW2 = nnB1 + H;
+  if (magic != 0x314E4653u && magic != 0x324E4653u) return 0;  // SFN1 or SFN2 (SFN3 is not supported)
+  u32 HA = magic == 0x324E4653u ? H + 8 : H;
+  if (H == 0 || HA > NN_MAXH || len != 8 + 2 * (768 * HA + HA + 2 * H) + 4) return 0;
+  nnW1 = (i16 *)(p + 8); nnB1 = nnW1 + 768 * HA; nnW2 = nnB1 + HA;
   const u8 *q = (const u8 *)(nnW2 + 2 * H); nnB2 = (i32)(q[0] | q[1] << 8 | q[2] << 16 | (u32)q[3] << 24);
-  nnH = H; return 1;
+  nnH = H; nnHA = HA; nnPsq = HA > H; return 1;
 }
+EXPORT(set_net_scale) void set_net_scale(i32 mul128) { nnMul = mul128; }
 EXPORT(set_acc) void set_acc(Thread *th, u32 accPtr) { th->b.acc = (i16 *)accPtr; }
 
 // Position: FEN string at fenPtr, plus the zobrist keys (h0,h1 pairs) of earlier positions for repetition detection.
@@ -797,9 +804,9 @@ static void nnPerft(Board *b, int depth) {
   if (b->acc && nnH) {
     for (int c = 0; c < 2; c++) {
       const i16 *a = accAt(b, c);
-      for (int j = 0; j < nnH; j++) {
+      for (int j = 0; j < nnHA; j++) {
         int v = nnB1[j];
-        for (int s = 0; s < 64; s++) { int p = b->sq[s]; if (!p) continue; int pt = iabs(p), own = (p > 0) == (c == 0) ? 0 : 1; v += nnW1[((own * 6 + pt - 1) * 64 + (c ? s ^ 56 : s)) * nnH + j]; }
+        for (int s = 0; s < 64; s++) { int p = b->sq[s]; if (!p) continue; int pt = iabs(p), own = (p > 0) == (c == 0) ? 0 : 1; v += nnW1[((own * 6 + pt - 1) * 64 + (c ? s ^ 56 : s)) * nnHA + j]; }
         if ((i16)v != a[j]) { nnBad++; c = 2; break; }
       }
     }

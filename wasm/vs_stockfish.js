@@ -62,10 +62,10 @@ if (isMainThread) {
   const a = workerData, JS = require(path.join(ROOT, 'web/engine.js'));
   if (+a.book) { global.self = global; global.Stockfih = JS; require(path.join(ROOT, 'web/book_data.js')); require(path.join(ROOT, 'web/book.js')); }
   (async () => {
-    const [kind, opt] = (a.engine || 'wasm:1').split(':'), threads = +(opt || 1);
+    const [kind, opt] = (a.engine || 'wasm:1').split(':'), threads = kind === 'wasmfile' ? 1 : +(opt || 1);
     let eng;
     if (kind === 'js') { const se = new JS.Searcher(20); eng = { newGame: () => se.newGame(), search: (b, l) => se.search(b, l) }; }
-    else if (threads === 1) { const e = await require('./stockfih-wasm.js').create(fs.readFileSync(path.join(__dirname, 'stockfih.wasm')), { ttBits: 22 }); eng = e; }
+    else if (kind === 'wasmfile' || threads === 1) { const e = await require('./stockfih-wasm.js').create(fs.readFileSync(kind === 'wasmfile' ? path.resolve(opt) : path.join(__dirname, 'stockfih.wasm')), { ttBits: 22 }); eng = e; }
     else {
       const pool = await require('./smp.js').create({ wasm: fs.readFileSync(path.join(__dirname, 'stockfih-mt.wasm')), threads, ttBits: 22, spawn: () => new Worker(path.join(__dirname, 'smp-worker.js')) });
       eng = { newGame: () => pool.newGame(), search: (b, l) => pool.search(b, l), quit: () => pool.terminate() };
