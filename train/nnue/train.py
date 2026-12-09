@@ -13,9 +13,8 @@ PIECES = 'PNBRQKpnbrqk'
 def parse(path, cache):
     if cache and os.path.exists(cache):
         d = np.load(cache); return d['wf'], d['bf'], d['stm'], d['score'], d['result']
-    lines = open(path).read().split('\n')
-    lines = [l for l in lines if l]
-    n = len(lines)
+    with open(path) as f: n = sum(1 for l in f if l.strip())
+    lines = (l for l in open(path) if l.strip())  # streamed: big datasets don't fit in memory as a list
     wf = np.full((n, 32), 768, np.int16); bf = np.full((n, 32), 768, np.int16)
     stm = np.zeros(n, np.int8); score = np.zeros(n, np.float32); result = np.zeros(n, np.float32)
     for i, l in enumerate(lines):
@@ -120,8 +119,9 @@ if __name__ == '__main__':
     n = len(stm); print(f'{n} positions parsed in {time.time() - t0:.0f}s', flush=True)
     # side-to-move view
     s = torch.from_numpy(stm.astype(np.bool_))
-    W = torch.from_numpy(wf.astype(np.int64)); B = torch.from_numpy(bf.astype(np.int64))
-    us = torch.where(s[:, None], B, W); them = torch.where(s[:, None], W, B)
+    # side-to-move features in place, kept int16 and widened per batch (10M+ positions fit in a few GB)
+    sb = stm.astype(np.bool_); tmp = wf[sb].copy(); wf[sb] = bf[sb]; bf[sb] = tmp; del tmp
+    us = torch.from_numpy(wf); them = torch.from_numpy(bf)
     sc = torch.from_numpy(score); rs = torch.from_numpy(result)
     sc = torch.where(s, -sc, sc); rs = torch.where(s, 1 - rs, rs)
     target = a.lam * torch.sigmoid(sc / SCALE) + (1 - a.lam) * rs
@@ -140,7 +140,7 @@ if __name__ == '__main__':
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, a.epochs)
     lim1, lim2 = 32767 / QA, 32767 / QB / 256  # keep quantised values in range (w2 bound keeps the sum sane)
     def loss_on(idx):
-        out = net(us[idx], them[idx]) + base[idx]  # net output is in units of SCALE cp
+        out = net(us[idx].long(), them[idx].long()) + base[idx]  # net output is in units of SCALE cp
         return ((torch.sigmoid(out) - target[idx]) ** 2).mean()
     for ep in range(a.epochs):
         net.train(); tp = ti[torch.randperm(len(ti))]; tot = 0; nb = 0

@@ -31,3 +31,17 @@ It beat the previous net by +50 ± 33 Elo (260 games, WASM core, 100 ms/move) an
 Self-play round 2: 12k normal games plus 24k games started from endgame positions (master positions with
 7-12 pieces), 1.98M new positions, retrained on all 5.7M. +36 ± 28 vs round 1 (300 games), +14 ± 22 from
 endgame starts (200 games).
+
+Grandmaster positions (Dec 2026): 1.2M games where both players are rated 2400+ (the `mega2400_part_*.pgn`
+files of github.com/rozim/ChessData, a mirror of KingBase, TWIC and other collections; raw.githubusercontent.com
+is reachable from cloud sessions where pgnmentor and lichess are not). `extract_gm.py --every 3` gave 26.9M
+positions, 23.5M after removing duplicates and positions already in the data, 17.2M quiet (`quiet_filter.js`).
+6M of them were labelled with `label_static.py` and added to the 5.7M round-2 positions. The net trained on all
+11.7M beat the round-2 net by **+137 ± 30 Elo** (400 games, WASM core, 100 ms/move, same gate as the workflow).
+The self-play workflow builds its own 6M set once with `build_gm_data.sh`, keeps it in the nnue-data release (gm.txt.gz) and always trains on it
+plus the newest self-play positions. 11M more quiet GM positions (unlabelled) are in the project files.
+
+    python extract_gm.py --every 3 --outdir pos/ mega2400_part_*.pgn
+    cat pos/*.pos | shuf | awk -F'|' '{split($1,f," "); k=f[1]" "f[2]; if(!(k in s)){s[k]=1; print}}' > uniq.txt
+    node quiet_filter.js ../../web/engine.js uniq.txt quiet.txt
+    python label_static.py --in quiet.txt --out gm_static.txt --workers 4

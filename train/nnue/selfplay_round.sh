@@ -7,7 +7,8 @@
 #   4. the new net plays the current one in the WASM core; if it is stronger, the script writes
 #      $WORK/ship (the caller then commits $WORK/new.bin as web/stockfih.nnue).
 # Needs: node 22, python3 with torch + numpy, Stockfish (STOCKFISH=/path), $WORK/data.txt (older labelled
-# positions, may be missing). Leaves the updated dataset in $WORK/data.txt.
+# positions, may be missing), optionally $WORK/gm.txt (fixed set of labelled grandmaster positions, always
+# trained on, never trimmed). Leaves the updated self-play dataset in $WORK/data.txt.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 WORK=${WORK:-work}; mkdir -p "$WORK"
@@ -33,7 +34,8 @@ python3 -I $N/label_static.py --in "$WORK/sp.txt" --out "$WORK/sp_static.txt" --
 touch "$WORK/data.txt"
 cat "$WORK/data.txt" "$WORK/sp_static.txt" | tail -n "$MAX_POSITIONS" > "$WORK/data_new.txt"
 mv "$WORK/data_new.txt" "$WORK/data.txt"
-shuf "$WORK/data.txt" > "$WORK/train.txt"
+touch "$WORK/gm.txt"
+cat "$WORK/gm.txt" "$WORK/data.txt" | shuf > "$WORK/train.txt"
 echo "training positions: $(wc -l < "$WORK/train.txt")"
 echo "== training"
 python3 $N/train.py --data "$WORK/train.txt" --hidden 128 --psqt --lambda 1.0 --epochs 15 --batch 4096 --out "$WORK/new.bin" --threads "$P" | tail -n 3
