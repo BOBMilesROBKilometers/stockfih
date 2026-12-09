@@ -18,10 +18,14 @@ OPENINGS = [  # short, balanced openings; each played with both colors
 ]
 
 def play_game(i, args):
-    opening = OPENINGS[(i // 2) % len(OPENINGS)].split()
+    opening = [] if args.no_openings else OPENINGS[(i // 2) % len(OPENINGS)].split()
     ours_white = i % 2 == 0
     ours = chess.engine.SimpleEngine.popen_uci([sys.executable, os.path.join(HERE, "stockfih.py")])
     sf = chess.engine.SimpleEngine.popen_uci(args.stockfish)
+    if args.book == "none":
+        ours.configure({"OwnBook": False})
+    elif args.book:
+        ours.configure({"BookFile": args.book})
     try:
         opts = {"Threads": 1, "Hash": 16}
         if args.skill is not None:
@@ -67,6 +71,8 @@ def main():
     ap.add_argument("--tc", default="10+0.1", help="base seconds + increment")
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--stockfish", default="stockfish")
+    ap.add_argument("--book", default=None, help="Polyglot book for Stockfih, or 'none' (default: engine's own)")
+    ap.add_argument("--no-openings", action="store_true", help="start from the initial position so the book picks the opening")
     ap.add_argument("--pgn", default=os.path.join(HERE, "games.pgn"))
     args = ap.parse_args()
     if args.stockfish == "stockfish" and os.path.exists("/usr/games/stockfish"):
