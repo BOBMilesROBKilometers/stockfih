@@ -37,3 +37,21 @@ python data/make_analyzed_book.py data/analysis/tree.json data/analysis/evals.js
 A move stays in the book only if it is within 35 centipawns of the best master move and doesn't leave the mover worse than -1.2 pawns.
 Kept moves are weighted by how often masters played them, how well they scored, and how close they are to Stockfish's choice.
 `data/analysis/report.txt` lists the most popular master moves that were thrown out.
+
+## Self-play training (Dec 2026)
+Tools in `train/` (all use the fast JS engine under Node, `web/engine.js`, which exposes `setParams`/`setSearchParams`):
+- `selfplay_gen.js`: engine plays itself from varied openings and writes quiet positions with search score and game result.
+- `selfplay_tune.py`: Texel-tunes every evaluation weight, piece-square tables included, on that data (`pip install chess numpy scipy`).
+- `match.js`: version-vs-version match (fixed nodes or time per move, colour-swapped opening pairs, Elo with error bar).
+- `spsa.js`: SPSA self-play tuning of the search settings (pruning margins, reductions), the way Stockfish's fishtest works.
+
+Results so far, all vs the current engine:
+| Experiment | Games | Elo |
+|---|---|---|
+| Retune all eval weights on 437k self-play positions (search-score + result target) | 800 | -6 ± 20 |
+| Same, game results only | 600 | -6 ± 25 |
+| Add mobility + king-zone attacks + pawn shield, tuned | 300 (equal nodes) | +25 ± 36 |
+| Same, at equal time (engine 35-50% slower) | 240 | -84 ± 41 |
+| SPSA-tuned search settings (5,000 game pairs) | 600 | +5 ± 23 |
+
+Takeaways: the PeSTO evaluation is already at its optimum for this feature set, and at browser speeds the engine is speed-bound (about 150 Elo per doubling of speed at 0.1 s/move), so new evaluation terms only pay off if they are nearly free to compute.
