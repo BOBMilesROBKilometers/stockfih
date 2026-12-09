@@ -1,3 +1,28 @@
+[Event "rated blitz game"]
+[Site "https://lichess.org/game/cxz3YbEp"]
+[Date "2026.12.09"]
+[Round "-"]
+[White "Stockfihbot"]
+[Black "To299d"]
+[Result "0-1"]
+[GameId "cxz3YbEp"]
+[UTCDate "2026.12.09"]
+[UTCTime "11:12:53"]
+[WhiteElo "2612"]
+[BlackElo "2843"]
+[WhiteRatingDiff "-43"]
+[BlackRatingDiff "+2"]
+[WhiteTitle "BOT"]
+[BlackTitle "BOT"]
+[Variant "Standard"]
+[TimeControl "300+2"]
+[ECO "C65"]
+[Opening "Ruy Lopez: Berlin Defense, Anti-Berlin Variation"]
+[Termination "Normal"]
+
+1. e4 { [%clk 0:05:00] } 1... e5 { [%clk 0:05:00] } 2. Nf3 { [%clk 0:05:02] } 2... Nc6 { [%clk 0:04:59] } 3. Bb5 { [%clk 0:05:04] } 3... Nf6 { [%clk 0:04:58] } 4. d3 { [%clk 0:05:05] } 4... Bc5 { [%clk 0:04:57] } 5. Bxc6 { [%clk 0:05:07] } 5... dxc6 { [%clk 0:04:57] } 6. O-O { [%clk 0:05:09] } 6... Bg4 { [%clk 0:04:56] } 7. h3 { [%clk 0:05:03] } 7... Bh5 { [%clk 0:04:56] } 8. g4 { [%clk 0:04:53] } 8... Nxg4 { [%clk 0:04:55] } 9. hxg4 { [%clk 0:04:46] } 9... Bxg4 { [%clk 0:04:55] } 10. Be3 { [%clk 0:04:38] } 10... Bb4 { [%clk 0:04:55] } 11. Nbd2 { [%clk 0:04:30] } 11... Bxd2 { [%clk 0:04:55] } 12. Bxd2 { [%clk 0:04:22] } 12... f5 { [%clk 0:04:55] } 13. Qe2 { [%clk 0:04:17] } 13... O-O { [%clk 0:04:54] } 14. d4 { [%clk 0:04:09] } 14... fxe4 { [%clk 0:04:53] } 15. Qc4+ { [%clk 0:04:01] } 15... Kh8 { [%clk 0:04:53] } 16. Ng5 { [%clk 0:03:53] } 16... h6 { [%clk 0:04:52] } 17. Ne6 { [%clk 0:03:49] } 17... Qh4 { [%clk 0:04:52] } 18. Nxf8 { [%clk 0:03:41] } 18... Rxf8 { [%clk 0:04:52] } 19. Qb4 { [%clk 0:03:37] } 19... Re8 { [%clk 0:04:51] } 20. Bg5 { [%clk 0:03:30] } 20... Qxg5 { [%clk 0:04:50] } 21. f4 { [%clk 0:03:24] } 21... exf4 { [%clk 0:04:50] } 22. Qa5 { [%clk 0:03:17] } 22... b5 { [%clk 0:04:50] } 23. Kh1 { [%clk 0:03:13] } 23... Qh4+ { [%clk 0:04:49] } 24. Kg1 { [%clk 0:03:14] } 24... Bf3 { [%clk 0:04:48] } 0-1
+
+
 [Event "casual blitz game"]
 [Site "https://lichess.org/game/PbPFzbcD"]
 [Date "2026.12.09"]
