@@ -1,0 +1,54 @@
+# Runs the Stockfih Lichess bot on GitHub's servers for a few hours.
+# Needs a repo secret LICHESS_BOT_TOKEN (Settings > Secrets and variables > Actions).
+# Start it from the Actions tab: "Lichess bot" > "Run workflow".
+name: Lichess bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "How many hours to play (max 5.5)"
+        default: "3"
+        required: true
+
+concurrency:
+  group: lichess-bot          # never run two copies of the bot at once
+  cancel-in-progress: false
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up lichess-bot
+        env:
+          STOCKFIH_BOT_HOME: ${{ runner.temp }}/bot
+        run: |
+          mkdir -p "$STOCKFIH_BOT_HOME/books"
+          cp lichess/books/masters.bin "$STOCKFIH_BOT_HOME/books/" || true
+          bash lichess/setup.sh
+      - name: Play
+        env:
+          STOCKFIH_BOT_HOME: ${{ runner.temp }}/bot
+          LICHESS_BOT_TOKEN: ${{ secrets.LICHESS_BOT_TOKEN }}
+          HOURS: ${{ inputs.hours }}
+        run: |
+          [ -n "$LICHESS_BOT_TOKEN" ] || { echo "Add the LICHESS_BOT_TOKEN secret first."; exit 1; }
+          MIN=$(python3 -c "import os; print(int(min(max(float(os.environ['HOURS']), 0.1), 5.5) * 60))")
+          echo "Playing for $MIN minutes"
+          # SIGINT lets the bot finish its current game (quit_after_all_games_finish); kill 15 min later if it hangs.
+          timeout -s INT -k 15m "${MIN}m" bash lichess/start.sh --upgrade || true
+      - name: Save log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-log
+          path: ${{ runner.temp }}/bot/logs/
+          if-no-files-found: ignore
