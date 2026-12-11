@@ -96,6 +96,18 @@ def export_psqt(net, path):
         f.write(w1.clip(-32767, 32767).astype('<i2').tobytes()); f.write(b1.clip(-32767, 32767).astype('<i2').tobytes())
         f.write(w2.clip(-32767, 32767).astype('<i2').tobytes()); f.write(struct.pack('<i', b2))
 
+def load_bin(net, path):
+    # inverse of export_psqt: start from a shipped SFN2 net (quantised, so close to but not exactly the float net)
+    raw = open(path, 'rb').read(); magic, H = struct.unpack('<II', raw[:8]); HA = H + 8
+    assert magic == 0x324e4653 and H == net.ftb.shape[0] and net.psqt is not None, 'need an SFN2 net of the same width'
+    a = np.frombuffer(raw, '<i2', offset=8); o = 768 * HA
+    w1 = a[:o].reshape(768, HA).astype(np.float32); b1 = a[o:o + HA].astype(np.float32); w2 = a[o + HA:o + HA + 2 * H].astype(np.float32)
+    b2 = struct.unpack('<i', raw[8 + 2 * (o + HA + 2 * H):][:4])[0]
+    with torch.no_grad():
+        net.ft.weight[:768] = torch.from_numpy(w1[:, :H] / QA); net.ftb.copy_(torch.from_numpy(b1[:H] / QA))
+        net.psqt.weight[:768, 0] = torch.from_numpy(w1[:, H] / 4 * 2 / SCALE)
+        net.out.weight[0] = torch.from_numpy(w2 / QB); net.out.bias[0] = b2 / (QA * QB)
+
 def mirror(f):  # a-file <-> h-file, keep padding (768)
     return torch.where(f == 768, f, f ^ 7)
 
@@ -109,7 +121,7 @@ if __name__ == '__main__':
     ap.add_argument('--psqt', action='store_true', help='add a PeSTO-initialised piece-square path')
     ap.add_argument('--mirror', action='store_true', help='augment with left-right mirrored positions')
     ap.add_argument('--wd', type=float, default=0.0)
-    ap.add_argument('--init', help='start from this .pt state (fine-tune the previous net)')
+    ap.add_argument('--init', help='start from this .pt state or shipped SFN2 .bin net (fine-tune the previous net)')
     ap.add_argument('--residual', help='int32 file of the classical eval (side to move, cp) per data line; '
                     'the net then learns a correction on top of it (exported as an SFN3 net)')
     a = ap.parse_args()
@@ -133,7 +145,8 @@ if __name__ == '__main__':
         target = torch.cat([target[ti], target[ti], target[vi]]); base = torch.cat([base[ti], base[ti], base[vi]])
         nt = 2 * len(ti); ti = torch.arange(nt); vi = torch.arange(nt, nt + len(vi))
     net = Net(a.hidden, a.psqt)
-    if a.init: net.load_state_dict(torch.load(a.init))
+    if a.init and not a.init.endswith('.pt'): load_bin(net, a.init)
+    elif a.init: net.load_state_dict(torch.load(a.init))
     if a.residual:
         with torch.no_grad(): net.out.weight.mul_(0.01); net.out.bias.zero_()
     opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=a.wd)
