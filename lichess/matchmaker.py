@@ -12,7 +12,7 @@ This script:
   * only challenges when Stockfih is not playing, and only bots that are online and not playing;
   * remembers bots that decline (a few days) or ignore challenges (half a day) and skips them;
   * prefers bots that accepted before;
-  * on a 429 stops challenging for a while (longer each time) instead of retrying every minute.
+  * on a 429 stops challenging for 15, then 30 minutes instead of retrying every minute.
 Incoming challenges are still accepted by lichess-bot, so the bot keeps playing while paused.
 
 Uses only the Python standard library. Token comes from LICHESS_BOT_TOKEN.
@@ -43,7 +43,7 @@ BLOCK_DECLINE = 3 * 86400
 BLOCK_DECLINE_HARD = 7 * 86400   # "generic"/"later"/"noBot" etc.
 BLOCK_NO_ANSWER = 12 * 3600
 BLOCK_ERROR = 86400
-PAUSE_429 = [3600, 2 * 3600, 4 * 3600]
+PAUSE_429 = [900, 1800]       # a refused (429) challenge does not use up budget, so probing every 30 min is cheap
 
 
 def log(*a):
@@ -162,7 +162,7 @@ class State:
                 self.sent = [float(t) for t in d.get("sent", [])]
                 self.blocked = {k: float(v) for k, v in d.get("blocked", {}).items()}
                 self.accepted = {k: int(v) for k, v in d.get("accepted", {}).items()}
-                self.paused_until = float(d.get("paused_until", 0))
+                self.paused_until = min(float(d.get("paused_until", 0)), time.time() + PAUSE_429[-1])
                 self.strikes = int(d.get("strikes", 0))
             except Exception as e:
                 log("could not read state, starting fresh:", e)
