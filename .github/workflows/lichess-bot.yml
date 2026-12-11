@@ -57,6 +57,14 @@ jobs:
           mv .lichess-bot "$STOCKFIH_BOT_HOME/lichess-bot"
           cp lichess/books/masters.bin "$STOCKFIH_BOT_HOME/books/" || true
           bash lichess/setup.sh
+      # The matchmaker's memory (challenges sent in the last 24 h, bots that declined) carries over between runs,
+      # so the daily challenge budget is shared across all of the day's sessions.
+      - name: Restore matchmaker memory
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/bot/matchmaker-state.json
+          key: matchmaker-${{ github.run_id }}
+          restore-keys: matchmaker-
       - name: Play
         env:
           STOCKFIH_BOT_HOME: ${{ runner.temp }}/bot
@@ -66,8 +74,33 @@ jobs:
           [ -n "$LICHESS_BOT_TOKEN" ] || { echo "Add the LICHESS_BOT_TOKEN secret first."; exit 1; }
           MIN=$(python3 -c "import os; print(int(min(max(float(os.environ['HOURS']), 0.1), 5.5) * 60))")
           echo "Playing for $MIN minutes"
+          export STOCKFIH_PLAY_MINUTES="$MIN"
           # SIGINT lets the bot finish its current game (quit_after_all_games_finish); kill 15 min later if it hangs.
+          # A rate limit or a crash must not fail the run: the summary step below reports what happened.
           timeout -s INT -k 15m "${MIN}m" bash lichess/start.sh --upgrade || true
+      - name: Save matchmaker memory
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/bot/matchmaker-state.json
+          key: matchmaker-${{ github.run_id }}
+        continue-on-error: true
+      - name: Summary
+        if: always()
+        env:
+          LOGS: ${{ runner.temp }}/bot/logs
+        run: |
+          games=$(grep -c "Game over" "$LOGS/bot.log" 2>/dev/null || true)
+          sent=$(grep -c "challenged " "$LOGS/matchmaker.log" 2>/dev/null || true)
+          acc=$(grep -c " accepted$" "$LOGS/matchmaker.log" 2>/dev/null || true)
+          lim=$(grep -c "429" "$LOGS/matchmaker.log" 2>/dev/null || true)
+          {
+            echo "### Lichess bot session"
+            echo "- Games finished: ${games:-0}"
+            echo "- Challenges sent: ${sent:-0} (accepted: ${acc:-0})"
+            echo "- Times Lichess said too many challenges: ${lim:-0}"
+            echo; echo '```'; tail -n 25 "$LOGS/matchmaker.log" 2>/dev/null || true; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Save log
         if: always()
         uses: actions/upload-artifact@v4

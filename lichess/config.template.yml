@@ -98,7 +98,8 @@ greeting:
   goodbye_spectators: "Thanks for watching!"
 
 matchmaking:
-  allow_matchmaking: true          # challenge other bots by itself when idle
+  allow_matchmaking: false         # off: lichess/matchmaker.py challenges bots instead, at a pace that stays inside
+                                   # Lichess's ~200 challenges/day (lichess-bot's own matchmaking used them up in ~12 h)
   allow_during_games: false
   challenge_variant: "standard"
   challenge_timeout: 1             # minutes idle before it looks for a new opponent (lichess-bot waits at least 60 s between challenges)
