@@ -1,0 +1,44 @@
+# Labels endgame positions (5-12 pieces) with Stockfish search scores for the endgame NNUE experiment.
+# Runs when train/nnue/endgame_data/RUN changes on this branch: 24 jobs, one per input shard eg_NN.gz,
+# each writes lab_NN.gz next to it and pushes it back to the same branch.
+name: NNUE endgame labels
+
+on:
+  push:
+    branches: [claude/project-thread-mi9cjn]
+    paths: ['train/nnue/endgame_data/RUN']
+
+permissions:
+  contents: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ['00','01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21','22','23']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Stockfish
+        run: sudo apt-get update -q && sudo apt-get install -y -q stockfish
+      - name: Label shard ${{ matrix.shard }}
+        run: |
+          D=train/nnue/endgame_data; NODES=$(cat $D/RUN | tr -dc 0-9); NODES=${NODES:-50000}
+          if [ -f $D/lab_${{ matrix.shard }}.gz ]; then echo already labelled; exit 0; fi
+          zcat $D/eg_${{ matrix.shard }}.gz > in.txt; wc -l in.txt; nproc
+          python3 -I train/nnue/label_endgame.py --in in.txt --out lab.txt --nodes $NODES --workers $(nproc) --stockfish /usr/games/stockfish
+          wc -l lab.txt; gzip -9 -c lab.txt > lab.gz
+      - name: Push result
+        run: |
+          D=train/nnue/endgame_data; [ -f lab.gz ] || exit 0
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch -q origin ${{ github.ref_name }} && git reset -q --hard FETCH_HEAD
+            cp lab.gz $D/lab_${{ matrix.shard }}.gz && git add $D/lab_${{ matrix.shard }}.gz
+            git commit -qm "endgame labels shard ${{ matrix.shard }} [skip ci]" && git push -q origin HEAD:${{ github.ref_name }} && exit 0
+            sleep $((RANDOM % 30 + 5))
+          done
+          exit 1
