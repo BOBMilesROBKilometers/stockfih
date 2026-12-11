@@ -1,0 +1,45 @@
+# Builds the king-safety dataset for the middlegame NNUE experiment: 24 jobs, each runs train/nnue/ks_shard.sh
+# for one shard and pushes train/nnue/ks_data/lab_NN.gz back to this branch. Triggered by changing ks_data/RUN.
+name: NNUE king-safety labels
+
+on:
+  push:
+    branches: [claude/project-thread-hjacdy]
+    paths: ['train/nnue/ks_data/RUN']
+
+permissions:
+  contents: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        shard: ['00','01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21','22','23']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install Stockfish and python-chess
+        run: sudo apt-get update -q && sudo apt-get install -y -q stockfish && pip install -q chess
+      - name: Shard ${{ matrix.shard }}
+        run: |
+          D=train/nnue/ks_data
+          if [ -f $D/lab_${{ matrix.shard }}.gz ]; then echo already labelled; exit 0; fi
+          SHARD=${{ matrix.shard }} SP_GAMES=$(sed -n 2p $D/RUN) NODES=$(sed -n 1p $D/RUN) bash train/nnue/ks_shard.sh
+          gzip -9 -c ks_out/lab_${{ matrix.shard }}.txt > lab.gz
+      - name: Push result
+        if: always()
+        run: |
+          D=train/nnue/ks_data; [ -f lab.gz ] || { ls ks_out/lab_${{ matrix.shard }}.txt.part* >/dev/null 2>&1 || exit 0; cat ks_out/lab_${{ matrix.shard }}.txt.part* | gzip -9 > lab.gz; }
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch -q origin ${{ github.ref_name }} && git reset -q --hard FETCH_HEAD
+            cp lab.gz $D/lab_${{ matrix.shard }}.gz && git add $D/lab_${{ matrix.shard }}.gz
+            git commit -qm "king-safety labels shard ${{ matrix.shard }} [skip ci]" && git push -q origin HEAD:${{ github.ref_name }} && exit 0
+            sleep $((RANDOM % 30 + 5))
+          done
+          exit 1
