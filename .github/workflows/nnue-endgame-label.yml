@@ -1,11 +1,12 @@
 # Labels endgame positions (5-12 pieces) with Stockfish search scores for the endgame NNUE experiment.
-# Runs when train/nnue/endgame_data/RUN changes on this branch: 24 jobs, one per input shard eg_NN.gz,
+# Runs when train/nnue/endgame_data/RUN changes on a claude/ branch (RUN holds the node count; put the input
+# shards eg_00.gz..eg_23.gz, FEN|result lines, next to it): 24 jobs, one per input shard eg_NN.gz,
 # each writes lab_NN.gz next to it and pushes it back to the same branch.
 name: NNUE endgame labels
 
 on:
   push:
-    branches: [claude/project-thread-mi9cjn]
+    branches: ['claude/**']
     paths: ['train/nnue/endgame_data/RUN']
 
 permissions:

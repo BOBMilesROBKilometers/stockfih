@@ -64,3 +64,20 @@ the 128-wide net at 100 ms/move (+3.5 ± 26, 400 games) and won at 300 ms/move (
 real games are played (the Lichess bot and the play page think for a second or more). It replaced the 128-wide
 net, and the self-play workflow now trains 256-wide nets (`HIDDEN` in selfplay_round.sh). On 2.3M positions
 256 had been 91 Elo worse: the bigger net needed the bigger dataset.
+
+Endgame labels (Dec 2026): the Lichess bot's real mistakes were evaluation errors in 5-9 piece endgames (16x more
+thinking time fixed only 2 of 11). About 22% of the 29.9M training positions already have 5-12 pieces, so the
+weak part was the label: Stockfish's static eval misses pawn races and similar. 3M of those endgame positions
+were relabelled with a real Stockfish 16 search (`label_endgame.py`, 50k nodes each, mates and scores clipped to
+±2500; mean difference from the static label 145 cp). That is ~40 CPU-hours, so it ran on GitHub Actions
+(`.github/workflows/nnue-endgame-label.yml`: 24 jobs, triggered by pushing `train/nnue/endgame_data/RUN` with
+the input shards on a `claude/` branch). The shipped net was then fine-tuned, not retrained
+(`train.py --init web/stockfih.nnue`, which loads a shipped .nnue exactly): 3 epochs, lr 2e-4, on 7M random
+static-labelled positions + 2.87M search-labelled endgames + 0.13M leftover endgames (~7 min on 4 cores).
+
+Result vs the previous net (WASM core, every start played with both colours): from endgame starts
+(`openings/endgames.epd`, 7-12 piece master positions) **+21.7 ± 12.3** (400 games, 100 ms/move) and
+**+18.5 ± 13.0** (300 games, 300 ms/move); from normal openings neutral: -1.7 ± 25.0 (400 games, 100 ms) and
+-5.8 ± 26.7 (300 games, 300 ms). A control fine-tune with the same recipe but only the old static labels was
+-6.9 ± 15.3 from endgame starts, so the gain comes from the search labels, not from the extra training.
+Shipped as web/stockfih.nnue. Data: project files engine/nnue/endgame/ (eg_search_50k_2.9m.txt.gz).
