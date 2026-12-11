@@ -17,6 +17,16 @@ cd "$BOT_HOME/lichess-bot"
 mkdir -p "$BOT_HOME/logs"
 ARGS=(--logfile "$BOT_HOME/logs/bot.log")
 [ "${1:-}" = "--upgrade" ] && ARGS+=(-u)
+# Our own paced matchmaker challenges other bots (lichess-bot's matchmaking is off in the config): it keeps
+# within Lichess's ~200 challenges a day so the bot never gets locked out. STOCKFIH_NO_MATCHMAKER=1 turns it off
+# (the bot then only accepts challenges). STOCKFIH_PLAY_MINUTES tells it when the session ends.
+MM_PID=""
+if [ -z "${STOCKFIH_NO_MATCHMAKER:-}" ]; then
+  "$BOT_HOME/venv/bin/python" "$REPO/lichess/matchmaker.py" --state "$BOT_HOME/matchmaker-state.json" \
+    --minutes "${STOCKFIH_PLAY_MINUTES:-0}" >> "$BOT_HOME/logs/matchmaker.log" 2>&1 &
+  MM_PID=$!
+  trap '[ -n "$MM_PID" ] && kill "$MM_PID" 2>/dev/null || true' EXIT
+fi
 # caffeinate keeps the Mac awake while the bot runs (macOS only).
-if command -v caffeinate >/dev/null; then exec caffeinate -is "$BOT_HOME/venv/bin/python" lichess-bot.py "${ARGS[@]}"
-else exec "$BOT_HOME/venv/bin/python" lichess-bot.py "${ARGS[@]}"; fi
+if command -v caffeinate >/dev/null; then caffeinate -is "$BOT_HOME/venv/bin/python" lichess-bot.py "${ARGS[@]}"
+else "$BOT_HOME/venv/bin/python" lichess-bot.py "${ARGS[@]}"; fi

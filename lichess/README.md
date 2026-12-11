@@ -3,6 +3,12 @@
 Runs Stockfih as a Lichess bot through [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot).
 When idle it challenges other bots to rated games (1+1 to 5+3) and accepts challenges, so it builds a real rating.
 
+Challenges are sent by `matchmaker.py` (started by `start.sh`), not by lichess-bot's own matchmaking. Lichess allows an
+account only about 200 challenges a day, so the matchmaker sends at most 8 an hour and 170 a day, only to bots that are
+online and not already playing, skips bots that declined or ignored it, and pauses for an hour or more if Lichess still
+answers "too many requests". Incoming challenges are always accepted. Its memory is in `matchmaker-state.json` in the bot
+folder (on GitHub Actions it is kept in the cache between runs) and its log in `logs/matchmaker.log`.
+
 ## One-time setup
 
 1. Make a **new** Lichess account for the bot (a bot account can't be your normal one, and it must not have played any game).
