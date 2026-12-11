@@ -28,7 +28,8 @@ jobs:
       - name: Label shard ${{ matrix.shard }}
         run: |
           D=train/nnue/endgame_data; NODES=$(cat $D/RUN | tr -dc 0-9); NODES=${NODES:-50000}
-          if [ -f $D/lab_${{ matrix.shard }}.gz ]; then echo already labelled; exit 0; fi
+          # nothing to do when RUN was deleted (cleanup push) or the shard is missing or already labelled
+          if [ ! -f $D/RUN ] || [ ! -f $D/eg_${{ matrix.shard }}.gz ] || [ -f $D/lab_${{ matrix.shard }}.gz ]; then echo nothing to label; exit 0; fi
           zcat $D/eg_${{ matrix.shard }}.gz > in.txt; wc -l in.txt; nproc
           python3 -I train/nnue/label_endgame.py --in in.txt --out lab.txt --nodes $NODES --workers $(nproc) --stockfish /usr/games/stockfish
           wc -l lab.txt; gzip -9 -c lab.txt > lab.gz
